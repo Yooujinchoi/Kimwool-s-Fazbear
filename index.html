@@ -186,12 +186,12 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #nightSel button{background:none;border:0;padding:0 .15em;color:inherit;font:inherit;cursor:pointer;min-width:1.2em}
 #nightSel button:hover{color:#fff;text-decoration:underline}
 #nightSel button:disabled{color:rgba(255,255,255,.22);cursor:default;text-decoration:none}
-#volBox{font-size:clamp(15px,3.4dvh,24px)}
-#vol{-webkit-appearance:none;appearance:none;width:min(30vw,160px);height:2px;background:#bbb;touch-action:pan-x}
-#vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:#fff;border:0}
-#vol::-moz-range-thumb{width:14px;height:14px;background:#fff;border:0;border-radius:0}
-#volTxt{min-width:2em}
-#nightSel::before,#volBox::before{width:calc(2.1em * 1.55)}   /* 큰 글씨 메뉴와 줄 맞춤 */
+#volBox,#musVolBox{font-size:clamp(15px,3.4dvh,24px)}
+#vol,#musVol{-webkit-appearance:none;appearance:none;width:min(30vw,160px);height:2px;background:#bbb;touch-action:pan-x}
+#vol::-webkit-slider-thumb,#musVol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:#fff;border:0}
+#musVol::-moz-range-thumb,#vol::-moz-range-thumb{width:14px;height:14px;background:#fff;border:0;border-radius:0}
+#volTxt,#musVolTxt{min-width:2em}
+#nightSel::before,#volBox::before,#musVolBox::before{width:calc(2.1em * 1.55)}   /* 큰 글씨 메뉴와 줄 맞춤 */
 .tver{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:8px;z-index:1;font:400 12px/1 var(--mono);color:rgba(255,255,255,.55)}
 .thelp{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:1;width:max-content;max-width:70vw;text-align:center;font:400 11px/1.3 var(--mono);color:rgba(255,255,255,.45)}
 .ver{position:absolute;right:14px;bottom:8px;font:700 12px/1 var(--mono);color:rgba(31,34,40,.6);letter-spacing:.02em}
@@ -239,8 +239,8 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
   .sign{margin:4px 0 8px;font-size:clamp(16px,5dvh,22px)}
   .thelp{display:none}
   .hand{font-size:clamp(19px,6.2dvh,27px)}
-  #nightSel,#volBox{font-size:clamp(13px,4.6dvh,19px)}
-  #vol{width:min(22vw,130px)}
+  #nightSel,#volBox,#musVolBox{font-size:clamp(13px,4.6dvh,19px)}
+  #vol,#musVol{width:min(22vw,130px)}
   #pause .paper,#result .paper{max-height:calc(100dvh - 20px);overflow:auto}
   #tip{top:8%;padding:16px 40px 12px 18px;font-size:clamp(17px,5dvh,23px)}
 }
@@ -289,7 +289,8 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
         <div class="titem nights" id="nightSel"></div>
         <button class="titem" id="btnInstall" style="display:none">앱으로 설치</button>
         <button class="titem" id="btnFull">전체화면</button>
-        <label class="titem" id="volBox">소리 <input type="range" id="vol" min="0" max="100" step="5"> <span id="volTxt">80</span></label>
+        <label class="titem" id="volBox">효과음 <input type="range" id="vol" min="0" max="100" step="5"> <span id="volTxt">80</span></label>
+        <label class="titem" id="musVolBox">배경음악 <input type="range" id="musVol" min="0" max="100" step="5"> <span id="musVolTxt">70</span></label>
       </div>
     </div>
     <div class="tver" id="verMenu"></div>
@@ -344,7 +345,7 @@ const HYD = {
   C:{drain:10, refill:3, unlock:30},
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v1.2', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v1.3', GAME_DATE = '2026.11.29';
 /* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
 const RED_EYES = false;
 const USE_SOUND_FILES = false;
@@ -445,7 +446,31 @@ const CLIP_SOUNDS = {
   flashSting:{ src:'flash_sting.mp3', start:.95, dur:3.7, vol:6 },   // 문 앞의 캐릭터를 손전등으로 비췄을 때
   winSong:{ src:'win_song.mp3', start:.9, dur:9.3, vol:5 },           // 6시가 되면 (버텼을 때)
   door:{ src:'door.mp3', start:.18, dur:1.15, vol:4, overlap:true },  // 문 닫을 때 / 열 때
+  lobbyMusic:{ src:'lobby_music.mp3', start:0, dur:14.95, vol:.35 },  // 로비 배경음악 (start~start+dur 구간을 무한 반복)
 };
+/* 로비 배경음악: 로비에 있는 동안 무한 반복, 게임을 시작하면 서서히 꺼짐.
+   (브라우저 규칙상 처음 한 번은 화면을 눌러야 소리가 나옴) */
+let lobbyMus = null;
+function startLobbyMusic(){
+  if(!AC || !BUF.lobbyMusic || lobbyMus || S.mode !== 'menu') return;
+  const c = CLIP_SOUNDS.lobbyMusic, s = AC.createBufferSource(), g = AC.createGain();
+  s.buffer = BUF.lobbyMusic; s.loop = true; s.loopStart = c.start; s.loopEnd = c.start + c.dur;
+  g.gain.setValueAtTime(0, AC.currentTime); g.gain.linearRampToValueAtTime(c.vol * musicVol / 100, AC.currentTime + 1);
+  s.connect(g); g.connect(AC.destination); s.start(0, c.start);   // 효과음 볼륨과 따로 (배경음악 슬라이더만 적용)
+  lobbyMus = { s, g };
+}
+function stopLobbyMusic(){
+  if(!lobbyMus) return;
+  const { s, g } = lobbyMus; lobbyMus = null;
+  g.gain.cancelScheduledValues(AC.currentTime); g.gain.setTargetAtTime(0, AC.currentTime, .15);
+  try{ s.stop(AC.currentTime + .8); }catch(e){}   // 오디오 시계로 예약 (백그라운드에서도 정확히 멈춤)
+}
+/* 배경음악 볼륨 (효과음 '소리'와 따로). 0~100, 로비의 '배경음악' 슬라이더 */
+let musicVol = store.get('ns_music', 70);
+function setMusicVol(v){
+  musicVol = clamp(v | 0, 0, 100); store.set('ns_music', musicVol);
+  if(lobbyMus && AC){ const g = lobbyMus.g.gain; g.cancelScheduledValues(AC.currentTime); g.setTargetAtTime(CLIP_SOUNDS.lobbyMusic.vol * musicVol / 100, AC.currentTime, .05); }
+}
 let clipPlaying = {}, clipSrc = {};
 function stopClip(k){ const s = clipSrc[k]; if(s) try{ s.stop(); }catch(e){} clipSrc[k] = null; clipPlaying[k] = false; }
 function playClip(k, pan = 0){
@@ -459,7 +484,7 @@ function playClip(k, pan = 0){
 function loadSoundFiles(){
   if(location.protocol === 'file:') return;
   for(const k in CLIP_SOUNDS)
-    fetch(CLIP_SOUNDS[k].src).then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if(ab) AC.decodeAudioData(ab, b => { BUF[k] = b; }, () => {}); }).catch(() => {});
+    fetch(CLIP_SOUNDS[k].src).then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if(ab) AC.decodeAudioData(ab, b => { BUF[k] = b; if(k === 'lobbyMusic') startLobbyMusic(); }, () => {}); }).catch(() => {});
   if(!USE_SOUND_FILES) return;
   for(const k in SOUND_FILES){
     fetch(SOUND_FILES[k]).then(r => r.ok ? r.arrayBuffer() : null).then(ab => {
@@ -1816,7 +1841,7 @@ const PAN = { L:-.8, R:.8, C:0, c7:-.6, c8:.6, c5:0 };
 const isDoor = p => p === 'L' || p === 'R' || p === 'C';
 
 function startNight(n){
-  initAudio(); stopClip('winSong');
+  initAudio(); stopClip('winSong'); stopLobbyMusic();
   Object.assign(S, { mode:'play', night:n, t:0, view:'C', viewPos:1,
     door:{L:false, C:false, R:false}, hyd:{L:100, C:100, R:100}, broken:{L:false, C:false, R:false}, dAnim:{L:0, C:0, R:0}, warnT:{L:0, C:0, R:0},
     flash:false, camUp:false, camAnim:0, cam:'c1', burst:0, glitchT:0, glitchCam:null, attacker:null, attackT:0, jumpT:0, camHP:100, reboot:0, camDead:false });
@@ -2108,7 +2133,7 @@ function resumeGame(){
 function goLobby(){
   S.paused = false; if(AC) AC.resume();
   S.mode = 'menu'; S.camUp = false; S.camAnim = 0; S.flash = false; S.attacker = null;
-  stopAmb(); stopClip('winSong'); resetModels(); $('tip').classList.remove('show'); buildMenu();
+  stopAmb(); stopClip('winSong'); resetModels(); $('tip').classList.remove('show'); buildMenu(); startLobbyMusic();
 }
 function update(dt){
   if(S.paused) return;
@@ -2619,6 +2644,8 @@ function drawTitle(now){
   x.fillStyle = vg; x.fillRect(0, 0, W, H);
 }
 requestAnimationFrame(drawTitle);
+// 로비에서 처음 화면을 누르거나 키를 누르면 소리를 켜고 배경음악 시작 (브라우저는 사용자가 누르기 전엔 소리를 막음)
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if(S.mode === 'menu'){ initAudio(); startLobbyMusic(); } }, true));
 buildMenu();
 
 function bind(id, fn){ $(id).addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); fn(); }); }
@@ -2649,6 +2676,9 @@ const volEl = $('vol');
 volEl.value = volume; $('volTxt').textContent = volume;
 volEl.addEventListener('input', () => { setVolume(+volEl.value); $('volTxt').textContent = volume; });
 volEl.addEventListener('change', () => { initAudio(); sfx.camSwitch(); });
+const musEl = $('musVol');
+musEl.value = musicVol; $('musVolTxt').textContent = musicVol;
+musEl.addEventListener('input', () => { setMusicVol(+musEl.value); $('musVolTxt').textContent = musicVol; });
 // 버전 표시
 $('verMenu').textContent = `${GAME_VERSION} · ${GAME_DATE}`; $('verPause').textContent = GAME_VERSION;
 $('btnNew').addEventListener('click', () => startNight(1));
