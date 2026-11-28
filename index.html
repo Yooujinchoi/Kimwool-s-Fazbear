@@ -371,8 +371,15 @@ const CHARS = [
    next:{c1:['c2'], c2:['c4'], c4:['c5'], c5:['c7', 'V'], c7:['L']}, ai:[2,4,7,10,13], interval:5, patience:6,
    vent:{ steps:4 /* 환풍구 안에서 다가오는 단계 */, dropTime:[7,6,5,4.5,4] /* 마지막 단계 후 떨어지기까지(초) */, ventFlash:1.2 }},
 ];
-/* 창고의 버려진 캐릭터 — 노래(오르골)를 틀어놔야 가만히 있음 */
-const BOX_CHAR = {id:'toto', name:'토토', shape:'rabbit', color:'#77714a', accent:'#b3aa86', eye:'#ff3a3a', broken:true,
+/* 창고 캐릭터 (윤혁) — 노래(오르골)를 틀어놔야 가만히 있음
+   노래가 꺼져 있으면: 창고 → 왼쪽 복도(7) → 왼쪽 문 앞(9번에 보임) → 침입.  문을 닫아도 못 막음! 노래를 다시 틀어야만 돌아감
+   path: 화남(0~1)에 따라 있는 곳 — [이 값 이상이면, 위치] */
+const BOX_CHAR = {id:'yunhyuk', name:'윤혁', shape:'face', photo:'yunhyuk.webp', photoH:3.0 /* 문 높이만큼 크게 */, photoFoot:1.05 /* 사진 아래가 잘려 있어서 어둠 속으로 사라짐 */, fadeBottom:.12,
+  photoEyes:[[.249, .359], [.357, .356]], glowEyes:true,
+  photoCut:[[.173,.28],[.26,.2525],[.357,.246],[.455,.2525],[.503,.2775],[.476,.305],[.476,.35],[.46,.40],[.422,.435],[.465,.4575],[.606,.47],[.703,.50],[.758,.55],[.785,.65],[.79,.72],[.693,.725],[.687,.775],[.703,.825],[.80,.89],[.78,.925],[.714,.925],[.693,.90],[.671,.95],[.693,1],[.043,1],[.043,.94],[0,.915],[0,.5],[.022,.495],[.173,.4625],[.216,.45],[.227,.43],[.173,.40],[.141,.35],[.13,.31],[.152,.29]],
+  scare:{ img:'yunhyuk.webp', crop:[.12,.24,.51,.46], eyes:[[.333,.541],[.611,.527]], mouth:[.486,.84], eyeR:.1, mouthR:.16, focus:.63, time:2.7 },
+  path:[[0, 'c6'], [.55, 'c7'], [.8, 'L']],
+  color:'#141518', accent:'#d8d2c4', eye:'#ff2a2a',
   angerTime:[40, 32, 25, 19, 14],          // 노래가 꺼진 뒤 탈출까지 걸리는 시간(초), 1~5일차
   autoOff:[[30, 50], [25, 42], [20, 35], [16, 28], [12, 22]], // 노래가 저절로 꺼지는 간격(초)
   calmRate:.25 };                          // 노래가 켜져 있으면 초당 진정되는 정도
@@ -1301,6 +1308,12 @@ function buildPhotoBot(def){
     const im = x.getImageData(0, 0, w, h), d = im.data;
     if(def.keyGreen !== false) for(let i = 0; i < d.length; i += 4){ const r = d[i], g = d[i+1], b = d[i+2]; if(g > r + 12 && g > b + 8) d[i+3] = 0; }
     x.putImageData(im, 0, 0);
+    // fadeBottom: 사진 아래쪽이 잘려 있으면 어둠 속으로 스르르 사라지게
+    if(def.fadeBottom){
+      x.globalCompositeOperation = 'destination-out';
+      const g = x.createLinearGradient(0, h * (1 - def.fadeBottom), 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+      x.fillStyle = g; x.fillRect(0, h * (1 - def.fadeBottom), w, h * def.fadeBottom); x.globalCompositeOperation = 'source-over';
+    }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     mat.map = t; mat.needsUpdate = true;
     const H = def.photoH || PHOTO_H, Wd = H * w / h, lift = -(1 - (def.photoFoot || 1)) * H; // photoFoot: 사진에서 발바닥 높이(0~1) → 바닥에 붙임
@@ -1751,7 +1764,7 @@ const jumpLight = new THREE.PointLight(0xffe0c0, 0, 6, 2); scene.add(jumpLight);
 const MODELS = {};
 for(const def of CHARS) MODELS[def.id] = def.photo ? buildPhotoBot(def) : def.shape === 'face' ? buildFaceBot(def) : buildBot(def);
 MODELS.kokal = buildBot(VENT_CHAR);
-MODELS.toto = buildBot(BOX_CHAR);
+MODELS[BOX_CHAR.id] = BOX_CHAR.photo ? buildPhotoBot(BOX_CHAR) : buildBot(BOX_CHAR);
 $('loading').classList.add('hide');
 
 /* =========================================================
@@ -1762,7 +1775,7 @@ const VIEW_NAME = { L:'왼쪽 문', C:'큰 문', R:'오른쪽 문' };
 const S = { mode:'menu', night:1, t:0, view:'C', viewPos:1,
   door:{L:false, C:false, R:false}, hyd:{L:100, C:100, R:100}, broken:{L:false, C:false, R:false}, dAnim:{L:0, C:0, R:0}, warnT:{L:0, C:0, R:0},
   flash:false, camUp:false, camAnim:0, cam:'c1', chars:[], vent:{stage:0, timer:0, flashT:0, dropT:0},
-  burst:0, attacker:null, attackT:0, jumpChar:null, jumpT:0, camHP:100, reboot:0, camDead:false, box:{ music:false, offIn:0, anger:0 } };
+  burst:0, attacker:null, attackT:0, jumpChar:null, jumpT:0, camHP:100, reboot:0, camDead:false, box:{ music:false, offIn:0, anger:0, pos:"c6" } };
 let unlocked = store.get('ns_unlocked', 1);
 
 function nightIdx(){ return Math.min(S.night, MAX_NIGHT) - 1; }
@@ -1782,11 +1795,11 @@ function startNight(n){
     flash:false, camUp:false, camAnim:0, cam:'c1', burst:0, glitchT:0, glitchCam:null, attacker:null, attackT:0, jumpT:0, camHP:100, reboot:0, camDead:false });
   S.chars = CHARS.map((def, i) => ({ def, pos:def.start, timer:def.interval * (1 + i * .25), seen:false, blockT:0, vStage:0, vFlash:0, vDrop:0 }));
   S.vent = { stage:0, timer:VENT_CHAR.interval * 1.5, flashT:0, dropT:0 };
-  S.box = { music:true, offIn:randOff(), anger:0 };
+  S.box = { music:true, offIn:randOff(), anger:0, pos:BOX_CHAR.path[0][1] };
   setMusic(true);
   resetModels();
   startAmb();
-  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br><b>서호</b>는 왼쪽 문이나 <b>환풍구</b>로 와요. 환풍구에서 덜컹 소리가 나면 환풍구를 손전등으로 비추세요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 무언가 깨어납니다.', 14000);
+  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br><b>서호</b>는 왼쪽 문이나 <b>환풍구</b>로 와요. 환풍구에서 덜컹 소리가 나면 환풍구를 손전등으로 비추세요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 <b>윤혁</b>이 왼쪽으로 와요. <b>문을 닫아도 못 막아요!</b>', 14000);
   else showTip(`${n}일차. 놈들이 더 자주 움직여요.`, 3500);
 }
 function resetModels(){
@@ -1874,7 +1887,14 @@ function updateBox(dt){
     if(b.offIn <= 0){ b.music = false; setMusic(false); sfx.musicStop(); }
   } else {
     b.anger += dt / BOX_CHAR.angerTime[nightIdx()];
-    if(b.anger >= 1){ b.anger = 1; S.attacker = { def:BOX_CHAR, pos:'B' }; S.attackT = 0; sfx.step(0, 1.2); }
+    // 끝까지 오면: 문이 닫혀 있어도 부수고 들어옴
+    if(b.anger >= 1){ b.anger = 1; S.attacker = { def:BOX_CHAR, pos:b.pos }; S.attackT = 0; sfx.step(PAN[b.pos] || 0, 1.2); if(S.door[b.pos]) sfx.doorOpen(PAN[b.pos]); }
+  }
+  // 화남 정도에 따라 위치 이동 (창고 → 왼쪽 복도 → 왼쪽 문 앞). 노래를 다시 틀면 거꾸로 돌아감
+  if(BOX_CHAR.path){
+    let np = BOX_CHAR.path[0][1];
+    for(const [a, p] of BOX_CHAR.path) if(b.anger >= a) np = p;
+    if(np !== b.pos){ camGlitchIf(b.pos, np); if(np in PAN) sfx.step(PAN[np], isDoor(np) ? 1 : .6); b.pos = np; b.seen = false; }
   }
   if(musicGain) musicGain.gain.value = S.camUp && S.cam === 'c6' && S.camAnim > .99 ? .55 : .09;
 }
@@ -1891,7 +1911,10 @@ function setFlash(target){
   if(target === S.flash) return;
   S.flash = target; if(target) sfx.flash();
   // 문 앞에 누가 있으면: 녹음한 소리 (파일을 못 불러오면 예전 효과음)
-  if(target && target !== 'V'){ const c = S.chars.find(c => c.pos === target && !S.door[target]); if(c){ c.seen = true; if(!playClip('flashSting', PAN[target] || 0)) sfx.sting(); } }
+  if(target && target !== 'V'){
+    const c = S.chars.find(c => c.pos === target && !S.door[target]) || (S.box.pos === target && !S.door[target] ? S.box : null);
+    if(c){ c.seen = true; if(!playClip('flashSting', PAN[target] || 0)) sfx.sting(); }
+  }
 }
 const PAN_SPEED = 1.8;
 let mousePan = 0, keyPan = 0, touchPan = 0;
@@ -1933,7 +1956,7 @@ const SCARE = {}, scareCv = document.createElement('canvas'), scareX = scareCv.g
 scareCv.id = 'scareFx';
 scareCv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:3';
 document.getElementById('game').appendChild(scareCv);
-for(const def of CHARS) if(def.scare){
+for(const def of [...CHARS, BOX_CHAR]) if(def.scare){
   const sc = SCARE[def.id] = { def:def.scare, ready:false, hit:false, cv:document.createElement('canvas') }, img = new Image();
   img.onload = () => {
     // crop 이 있으면 얼굴 부분만 잘라서 크게 (작은 사진도 화면을 덮을 수 있게)
@@ -2183,11 +2206,28 @@ function layoutChars(camPos, dt){
       k.jaw.rotation.x = st >= 4 ? .25 : 0;
     } else k.root.visible = false;
   }
-  // 창고의 버려진 토끼: 노래가 꺼져 있으면 점점 일어남 → 탈출하면 사라짐
-  const b = MODELS.toto;
-  if(!(S.mode === 'jump' && S.jumpChar && S.jumpChar.def.id === 'toto')){
+  // 창고 캐릭터
+  const b = MODELS[BOX_CHAR.id], bid = BOX_CHAR.id;
+  if(b.billboard && !(S.mode === 'jump' && S.jumpChar && S.jumpChar.def.id === bid)){
+    // 사진 캐릭터(윤혁): 창고 구석에서 고개 숙이고 있다가 → 일어나 다가옴 → 왼쪽 복도 → 왼쪽 문 앞
+    const ang = S.box.anger, pos = S.box.pos;
+    if(S.mode === 'play' && !(S.attacker && S.attacker.def.id === bid)){
+      let p, tilt = 0;
+      if(pos === 'c6'){
+        const q = Math.min(1, ang / .55);
+        p = W_('c6', -2.3 + q * 2.0, 0, -2.2 + q * 2.0);
+        tilt = ang < .25 ? .22 : 0;          // 노래가 나오는 동안엔 옆으로 축 기울어 있음
+      } else if(pos === 'L') p = [-5.55, 0, -.85];   // 문 한가운데 (다른 캐릭터가 있으면 그 뒤에 보임)
+      else p = SLOT3D[pos][S.chars.some(c => c.pos === pos) ? Math.min(1, SLOT3D[pos].length - 1) : 0];
+      b.root.visible = true; b.root.scale.setScalar(.9);
+      b.root.position.set(p[0], 0, p[2]);
+      b.root.rotation.set(0, Math.atan2(camPos.x - p[0], camPos.z - p[2]), 0);
+      b.body.rotation.z = tilt + (ang > .5 ? Math.sin(performance.now() / 90) * .015 : 0);
+    } else b.root.visible = false;
+  } else if(!(S.mode === 'jump' && S.jumpChar && S.jumpChar.def.id === bid)){
+    // 예전 토끼 (photo 가 없을 때)
     const ang = S.box.anger;
-    if(S.mode === 'play' && !(S.attacker && S.attacker.def.id === 'toto')){
+    if(S.mode === 'play' && !(S.attacker && S.attacker.def.id === bid)){
       const p = W_('c6', -2.3, 0, -2.2);
       b.root.visible = true; b.root.scale.setScalar(.9);
       b.root.position.set(p[0], 0, p[2]);
