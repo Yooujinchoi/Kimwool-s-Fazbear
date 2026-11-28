@@ -182,6 +182,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #vol::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--marker);border:0}
 #volTxt{min-width:2em}
 .help{margin-top:12px;font:400 12px/1.7 var(--mono);color:rgba(31,34,40,.72)}
+.ver{position:absolute;right:14px;bottom:8px;font:700 12px/1 var(--mono);color:rgba(31,34,40,.6);letter-spacing:.02em}
 
 /* 일시정지 */
 #pause .paper{width:min(420px,88vw);transform:rotate(1.2deg)}
@@ -279,6 +280,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
         <button class="hand" id="btnFull">전체화면으로 보기</button>
         <label id="volBox" class="hand">소리 <input type="range" id="vol" min="0" max="100" step="5"> <span id="volTxt">80</span></label>
       </div>
+      <div class="ver" id="verMenu"></div>
       <div class="help"><span class="pcOnly">PC: 마우스를 좌우로 움직여 둘러보고, 아래 카메라 테이프에 마우스를 올리면 CCTV가 열려요.<br>키보드: A/D 둘러보기, W 문, F 손전등, S CCTV, 1~0 카메라, ESC 일시정지<br></span><span class="mobOnly">화면 양옆 ◀ ▶로 둘러보고, 아래 CCTV 바를 탭하면 카메라가 열려요. 전체화면 + 소리 켜기 추천!</span></div>
     </div>
   </div>
@@ -287,6 +289,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
     <div class="paper">
       <span class="mtape l"></span>
       <h2>잠깐 쉬는 중</h2>
+      <div class="ver" id="verPause"></div>
       <p>지금 나가면 이번 밤은 처음부터 다시 해야 해요.</p>
       <div class="choices">
         <button class="hand" id="pauseResume">계속 근무하기</button>
@@ -329,6 +332,8 @@ const HYD = {
   R:{drain:7,  refill:4, unlock:25},
   C:{drain:10, refill:3, unlock:30},
 };
+/* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
+const GAME_VERSION = 'v1.0', GAME_DATE = '2026.11.29';
 const USE_SOUND_FILES = false;
 const SOUND_FILES = {
   camUp:'sounds/cam_up.mp3', camDown:'sounds/cam_down.mp3', camSwitch:'sounds/cam_switch.mp3',
@@ -2525,6 +2530,8 @@ const volEl = $('vol');
 volEl.value = volume; $('volTxt').textContent = volume;
 volEl.addEventListener('input', () => { setVolume(+volEl.value); $('volTxt').textContent = volume; });
 volEl.addEventListener('change', () => { initAudio(); sfx.camSwitch(); });
+// 버전 표시
+$('verMenu').textContent = `${GAME_VERSION} · ${GAME_DATE}`; $('verPause').textContent = GAME_VERSION;
 $('btnNew').addEventListener('click', () => startNight(1));
 $('btnCont').addEventListener('click', () => startNight(unlocked));
 $('btnFull').addEventListener('click', async () => {
