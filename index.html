@@ -308,10 +308,10 @@ const CAM_SHOWS = { c5:['c5','C'], c9:['L'], c10:['R'] };
    ai: 1~5일차 공격성(0~20) / interval: 이동 시도 간격(초) / patience: 문이 닫혀 있으면 포기하는 시간
    freeze: 카메라로 보고 있으면 못 움직임 / face: 얼굴 사진 파일 / laugh: 움직일 때 웃음소리 */
 const CHARS = [
-  {id:'boss', name:'김울', shape:'face', face:'characters/boss.webp', model:'characters/robot.glb' /* CC0 모델 (RobotExpressive, Tomás Laulhé) 위에 김울을 덮어씀. null 이면 코드로 만든 몸 사용 */,
+  {id:'boss', name:'김울', shape:'face', face:'boss.webp', model:'robot.glb' /* CC0 모델 (RobotExpressive, Tomás Laulhé) 위에 김울을 덮어씀. null 이면 코드로 만든 몸 사용 */,
    outfit:{ shirt:0xeeeef0, pants:0x121317, hair:0x0e0b09, skin:0xe2b496 }, gesture:'ThumbsUp' /* 가끔 하는 동작 */,
    /* 사진 그대로 쓰기 (photo 를 지우면 위의 3D 모델 사용) */
-   photo:'characters/kimul.webp',
+   photo:'kimul.webp',
    photoEyes:[[.385, .19], [.49, .188]], glowEyes:false /* true 면 눈이 빨갛게 빛남 */,
    photoCut:[[.33,.05],[.43,.02],[.55,.06],[.58,.17],[.57,.22],[.68,.24],[.83,.3],[.95,.4],[1,.48],[1,.6],[.9,.59],[.76,.6],[.73,.66],[.76,.8],[.75,.9],[.71,1],[.35,1],[.31,.9],[.26,.8],[.25,.71],[.27,.62],[.24,.5],[.15,.47],[.08,.38],[.11,.32],[.2,.27],[.32,.24],[.32,.15]], color:'#16181d', accent:'#e8e8e8', eye:'#ff2a2a', start:'c1',
    next:{c1:['c2'], c2:['c3'], c3:['c8'], c8:['R']}, ai:[3,5,8,11,15], interval:4.5, patience:6, freeze:true, laugh:true},
