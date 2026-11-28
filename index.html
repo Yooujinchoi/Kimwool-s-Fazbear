@@ -333,7 +333,9 @@ const HYD = {
   C:{drain:10, refill:3, unlock:30},
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v1.0', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v1.1', GAME_DATE = '2026.11.29';
+/* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
+const RED_EYES = false;
 const USE_SOUND_FILES = false;
 const SOUND_FILES = {
   camUp:'sounds/cam_up.mp3', camDown:'sounds/cam_down.mp3', camSwitch:'sounds/cam_switch.mp3',
@@ -375,6 +377,15 @@ const CHARS = [
    color:'#1a1c22', accent:'#d8d2c4', eye:'#ff2a2a', start:'c1',
    next:{c1:['c2'], c2:['c4'], c4:['c5'], c5:['c7', 'V'], c7:['L']}, ai:[2,4,7,10,13], interval:5, patience:6,
    vent:{ steps:4 /* 환풍구 안에서 다가오는 단계 */, dropTime:[7,6,5,4.5,4] /* 마지막 단계 후 떨어지기까지(초) */, ventFlash:1.2 }},
+  /* 민준: 무대 → 무대 앞 홀 → 중앙 통로 → 가운데(큰) 문 앞 → 침입. 큰 문을 닫아두면 포기하고 무대로 돌아감
+     사진 아래(바지)가 잘려 있어서 아래쪽은 어둠 속으로 사라짐 / 셔츠가 초록색이라 keyGreen:false */
+  {id:'minjun', name:'민준', shape:'face', photo:'minjun.webp', photoH:3.0 /* 문 높이만큼 */, photoFoot:1.05, fadeBottom:.1, keyGreen:false, photoTint:.5,
+   photoEyes:[[.473, .341], [.555, .34]], glowEyes:true,
+   photoCut:[[.448,.264],[.514,.238],[.59,.254],[.63,.30],[.629,.343],[.60,.371],[.586,.40],[.59,.414],[.667,.436],[.752,.471],[.805,.55],[.829,.607],[.819,.629],[.80,.714],[.743,.80],[.724,.857],[.667,.879],[.705,.95],[.743,1],[.233,1],[.257,.943],[.286,.857],[.238,.793],[.21,.714],[.20,.629],[.186,.607],[.21,.55],[.295,.457],[.381,.429],[.438,.411],[.452,.386],[.419,.357],[.414,.307]],
+   scare:{ img:'minjun.webp', crop:[.381,.214,.667,.457], eyes:[[.323,.524],[.61,.518]], mouth:[.467,.744], eyeR:.1, mouthR:.16, focus:.55, time:2.7 },
+   color:'#1a1c20', accent:'#8a917f', eye:'#ff2a2a', start:'c1',
+   slot:{ C:[0, 0, -4.1, 0] } /* 큰 문 앞: 문을 꽉 채우게 가까이 */,
+   next:{c1:['c2'], c2:['c5'], c5:['C']}, ai:[2,4,7,10,13], interval:5, patience:6},
 ];
 /* 창고 캐릭터 (윤혁) — 노래(오르골)를 틀어놔야 가만히 있음
    노래가 꺼져 있으면: 창고 → 왼쪽 복도(7) → 왼쪽 문 앞(9번에 보임) → 침입.  문을 닫아도 못 막음! 노래를 다시 틀어야만 돌아감
@@ -1320,12 +1331,12 @@ function buildPhotoBot(def){
       x.fillStyle = g; x.fillRect(0, h * (1 - def.fadeBottom), w, h * def.fadeBottom); x.globalCompositeOperation = 'source-over';
     }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    mat.map = t; mat.needsUpdate = true;
+    mat.map = t; if(def.photoTint) mat.color.setScalar(def.photoTint); mat.needsUpdate = true;   // photoTint: 손전등에 너무 밝게 뜨면 낮춤 (0~1)
     const H = def.photoH || PHOTO_H, Wd = H * w / h, lift = -(1 - (def.photoFoot || 1)) * H; // photoFoot: 사진에서 발바닥 높이(0~1) → 바닥에 붙임
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(Wd, H), mat); plane.position.y = H / 2 + lift; plane.castShadow = true; plane.receiveShadow = true;
     body.add(plane);
     // 3) 빛나는 눈
-    if(def.glowEyes) for(const [u, v] of def.photoEyes){
+    if(def.glowEyes && RED_EYES) for(const [u, v] of def.photoEyes){
       const e = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), irisM); e.position.set((u - .5) * Wd, (1 - v) * H + lift, .01); body.add(e);
     }
     const ey = (1 - def.photoEyes[0][1]) * H + lift;
@@ -1804,7 +1815,7 @@ function startNight(n){
   setMusic(true);
   resetModels();
   startAmb();
-  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br><b>서호</b>는 왼쪽 문이나 <b>환풍구</b>로 와요. 환풍구에서 덜컹 소리가 나면 환풍구를 손전등으로 비추세요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 <b>윤혁</b>이 왼쪽으로 와요. <b>문을 닫아도 못 막아요!</b>', 14000);
+  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br><b>서호</b>는 왼쪽 문이나 <b>환풍구</b>로 와요. 환풍구에서 덜컹 소리가 나면 환풍구를 손전등으로 비추세요.<br><b>민준</b>은 가운데 큰 문으로 와요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 <b>윤혁</b>이 왼쪽으로 와요. <b>문을 닫아도 못 막아요!</b>', 14000);
   else showTip(`${n}일차. 놈들이 더 자주 움직여요.`, 3500);
 }
 function resetModels(){
@@ -2028,7 +2039,7 @@ function drawScare(sc, t){
   if(drop && Math.random() < .3){ x.globalAlpha = .35; x.drawImage(img, dx + (Math.random() - .5) * dw * .08, dy, dw, dh); x.globalAlpha = 1; } // 겹쳐 보이는 잔상
   // 빨간 눈동자 (번쩍임)
   const pulse = .7 + Math.random() * .3;
-  for(const [u, v] of sc.def.eyes){
+  if(RED_EYES) for(const [u, v] of sc.def.eyes){
     const ex = dx + u * dw, ey = dy + v * dh, r = dw * .011;
     const g = x.createRadialGradient(ex, ey, 0, ex, ey, r * 3);
     g.addColorStop(0, `rgba(255,235,210,${pulse})`); g.addColorStop(.25, `rgba(255,25,15,${pulse})`); g.addColorStop(1, 'rgba(255,0,0,0)');
@@ -2187,12 +2198,12 @@ function layoutChars(camPos, dt){
         vf.mesh.scale.set(st.s, st.s * vf.asp, 1);
         vf.mesh.lookAt(camPos); vf.mesh.rotateZ(-.18 + Math.sin(tt * .7) * .05);   // 고개를 살짝 꺾음
         vf.mat.color.setScalar(lit ? .95 : 0);
-        vf.pupilM.opacity = lit ? .55 + Math.random() * .45 : 0;
+        vf.pupilM.opacity = lit && RED_EYES ? .55 + Math.random() * .45 : 0;
       }
       continue;
     }
     if(!sl || S.attacker === c || S.mode === 'menu'){ m.root.visible = false; continue; }
-    const s = sl[Math.min(i, sl.length - 1)];
+    const s = (c.def.slot && c.def.slot[c.pos] && i === 0) ? c.def.slot[c.pos] : sl[Math.min(i, sl.length - 1)];   // slot: 캐릭터별 위치 덮어쓰기
     m.root.visible = true; m.root.scale.setScalar(.9); m.root.rotation.set(0, 0, 0);
     m.root.position.set(s[0], s[1], s[2]);
     m.root.rotation.y = s[3] !== undefined ? s[3] : faceCamAngle(s[0], s[2], c.pos);

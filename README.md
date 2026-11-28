@@ -60,6 +60,12 @@ CCTV로 놈들을 감시하고, 유압 문을 닫고, 환풍구를 손전등으�
   - 환풍구 속도는 `vent`(steps, dropTime, ventFlash)에서 조절.
   - **점프스케어**: 사진에서 얼굴만 잘라(`crop`) 화면 가득 → 위에서 뚝 떨어지며 고개를 옆으로 꺾고 경련, 얼굴이 늘어나고 잔상이 겹침 (`style:'drop'`). 환풍구에서 덮치면 쾅 하는 소리도 남.
 
+- **민준**: 무대 → 무대 앞 홀(2) → 중앙 통로(5) → 가운데 큰 문 앞(5번에 보임) → 침입. 큰 문을 닫아두면 포기하고 무대로 돌아감
+  - 사진: `minjun.webp` (윤곽 `photoCut`, 키 `photoH`, 밝기 `photoTint`, 큰 문 앞 위치 `slot`). 셔츠가 초록색이라 `keyGreen:false`
+  - 점프스케어: 안경 뒤로 텅 빈 눈 + 벌어진 입 얼굴 클로즈업 (`scare`)
+
+- 눈의 빨간 점은 지금 모두 꺼져 있다 (`index.html`의 `RED_EYES = false`, `true`로 바꾸면 다시 켜짐)
+
 ## 사용한 무료 에셋
 - `robot.glb` — "RobotExpressive" by Tomás Laulhé (CC0 1.0), three.js 예제에서 가져옴. CC0라 출처 표시는 필수가 아니지만 감사의 의미로 적어둠.
   - 다른 3D 모델(.glb)을 쓰려면 저장소 맨 위에 넣고 `index.html`의 김울 `model:` 경로를 바꾸면 된다.
