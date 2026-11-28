@@ -62,7 +62,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #game.cam #lobbyBtn{margin-right:74px}
 
 /* ---------- 모바일 회전 화살표 ---------- */
-.turn{display:none;position:absolute;top:50%;transform:translateY(-50%);width:clamp(40px,6vw,56px);height:clamp(90px,26vh,170px);border:0;background:rgba(0,0,0,.35);color:var(--osd);font:400 clamp(30px,5vw,44px)/1 var(--mono);border-radius:2px}
+.turn{display:none;position:absolute;top:50%;transform:translateY(-50%);width:clamp(40px,6vw,56px);height:clamp(90px,26dvh,170px);border:0;background:rgba(0,0,0,.35);color:var(--osd);font:400 clamp(30px,5vw,44px)/1 var(--mono);border-radius:2px}
 .turn:active{background:rgba(255,255,255,.14)}
 #turnL{left:max(4px,env(safe-area-inset-left))}
 #turnR{right:max(4px,env(safe-area-inset-right))}
@@ -75,7 +75,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #game.play:not(.cam) #wbtns{display:block}
 .wb{position:absolute;left:0;top:0;display:flex;gap:10px;pointer-events:auto;will-change:transform}
 .wb.off{display:none}
-.wb button{height:clamp(38px,7.5vh,50px);font-size:clamp(13px,2.2vh,16px)}
+.wb button{height:clamp(38px,7.5dvh,50px);font-size:clamp(13px,2.2dvh,16px)}
 .wb button:nth-child(1){transform:rotate(-1.6deg)}
 .wb button:nth-child(2){transform:rotate(1.2deg)}
 .wb button.on[data-act=door]{background-color:var(--tape-red)}
@@ -87,21 +87,21 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #resetBtn.busy{background-color:var(--hazard);color:#1c1808;text-shadow:none;animation:none}
 
 /* ---------- 카메라 올리기 테이프 ---------- */
-#camBtn{display:none;position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-.6deg);width:min(44vw,420px);height:clamp(36px,6.6vh,48px);font-size:clamp(14px,2.4vh,17px)}
+#camBtn{display:none;position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-.6deg);width:min(44vw,420px);height:clamp(36px,6.6dvh,48px);font-size:clamp(14px,2.4dvh,17px)}
 #game.play #camBtn{display:block}
 #game.cam #camBtn{background-color:var(--tape-red)}
 
 /* ---------- CCTV 화면 표시 ---------- */
 #camUI{display:none;position:absolute;inset:0;pointer-events:none;text-shadow:0 0 3px #000,0 1px 1px #000}
 #game.play.cam #camUI{display:block}
-#camName{position:absolute;left:max(30px,env(safe-area-inset-left));top:clamp(80px,14vh,120px);font-size:clamp(18px,3vw,28px);font-weight:700}
+#camName{position:absolute;left:max(30px,env(safe-area-inset-left));top:clamp(80px,14dvh,120px);font-size:clamp(18px,3vw,28px);font-weight:700}
 #camSub{display:block;font-size:.62em;font-weight:400;color:var(--hazard);margin-top:6px}
 .corner{position:absolute;width:40px;height:40px;border-color:rgba(230,239,227,.55);border-style:solid;border-width:0}
 .c-tl{left:20px;top:20px;border-left-width:2px;border-top-width:2px}
 .c-tr{right:20px;top:20px;border-right-width:2px;border-top-width:2px}
 .c-bl{left:20px;bottom:20px;border-left-width:2px;border-bottom-width:2px}
 .c-br{right:20px;bottom:20px;border-right-width:2px;border-bottom-width:2px}
-#rec{position:absolute;right:max(84px,env(safe-area-inset-right));top:clamp(80px,14vh,120px);font-size:20px;font-weight:700;text-align:right}
+#rec{position:absolute;right:max(84px,env(safe-area-inset-right));top:clamp(80px,14dvh,120px);font-size:20px;font-weight:700;text-align:right}
 #rec i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#e02424;margin-right:8px;animation:blink 1s steps(2) infinite}
 #sig{font-size:14px;font-weight:400;margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:flex-end}
 #sig .bar{display:inline-block;width:64px;height:8px;border:1px solid var(--osd);padding:1px}
@@ -111,7 +111,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #camErr{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;font-size:clamp(24px,4.4vw,42px);font-weight:700;pointer-events:none}
 #camErr small{display:block;font-size:.42em;font-weight:400;color:var(--hazard);margin-top:12px}
 #camErr.warn{font-size:clamp(16px,2.4vw,22px);top:22%;color:var(--hazard);animation:blink 1s steps(2) infinite}
-#map{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(clamp(36px,6.6vh,48px) + 22px);width:min(42vw,400px);pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid rgba(230,239,227,.25)}
+#map{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(clamp(36px,6.6dvh,48px) + 22px);width:min(42vw,400px);pointer-events:auto;background:rgba(0,0,0,.5);border:1px solid rgba(230,239,227,.25)}
 #map svg{display:block;width:100%;height:auto}
 #map .cb{cursor:pointer}
 #map .cb rect{fill:#151815;stroke:rgba(230,239,227,.7);stroke-width:1.2}
@@ -121,7 +121,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #map .cb.alert rect{animation:alertRect 1s steps(2) infinite}
 @keyframes alertRect{0%{fill:#8c1218;stroke:#ff6a6a}100%{}}
 /* 창고 노래 테이프 (CAM6에서만) */
-#musicBtn{display:none;position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1deg);pointer-events:auto;height:clamp(40px,7.5vh,52px);padding:0 24px;font-size:clamp(15px,2.5vh,19px)}
+#musicBtn{display:none;position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-1deg);pointer-events:auto;height:clamp(40px,7.5dvh,52px);padding:0 24px;font-size:clamp(15px,2.5dvh,19px)}
 #game.c6 #musicBtn{display:block}
 #musicBtn.off{background-color:var(--tape-red);animation:blink 1s steps(2) infinite}
 #musicBtn.dis{opacity:.45;animation:none}
@@ -138,7 +138,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 .mtape{position:absolute;top:-13px;width:96px;height:28px;background:rgba(212,200,164,.78);box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .mtape.l{left:14px;transform:rotate(-8deg)}
 .mtape.r{right:14px;transform:rotate(7deg)}
-.hand{font-family:var(--hand);background:none;border:0;padding:0;color:var(--ink);text-align:left;line-height:1.05;font-size:clamp(25px,5.2vh,34px)}
+.hand{font-family:var(--hand);background:none;border:0;padding:0;color:var(--ink);text-align:left;line-height:1.05;font-size:clamp(25px,5.2dvh,34px)}
 .hand:hover{text-decoration:underline wavy var(--marker) 2px;text-underline-offset:4px}
 .hand.red{color:var(--marker)}
 
@@ -149,14 +149,14 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 
 /* 메뉴: 벽에 붙은 점장 공지 */
 #menu{justify-content:flex-start;padding-left:max(6vw,env(safe-area-inset-left))}
-#menu .paper{width:min(470px,90vw);max-height:94vh;overflow:auto;transform:rotate(-1.6deg)}
-#menu h1{margin:0;font-family:var(--hand);font-weight:400;color:var(--marker);font-size:clamp(44px,10vh,80px);line-height:.92;transform:rotate(-2deg);text-shadow:0 0 1px rgba(176,20,28,.7)}
-.sign{margin:6px 0 14px;font-size:clamp(20px,4vh,26px);color:#3a3d44}
+#menu .paper{width:min(470px,90vw);max-height:94dvh;overflow:auto;transform:rotate(-1.6deg)}
+#menu h1{margin:0;font-family:var(--hand);font-weight:400;color:var(--marker);font-size:clamp(44px,10dvh,80px);line-height:.92;transform:rotate(-2deg);text-shadow:0 0 1px rgba(176,20,28,.7)}
+.sign{margin:6px 0 14px;font-size:clamp(20px,4dvh,26px);color:#3a3d44}
 .choices{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-#nightSel{display:flex;align-items:baseline;gap:14px;font-size:clamp(22px,4.4vh,28px)}
+#nightSel{display:flex;align-items:baseline;gap:14px;font-size:clamp(22px,4.4dvh,28px)}
 #nightSel button{font-size:inherit;min-width:24px}
 #nightSel button:disabled{color:rgba(31,34,40,.35);text-decoration:line-through;cursor:default}
-#volBox{display:flex;align-items:center;gap:12px;font-size:clamp(22px,4.4vh,28px)}
+#volBox{display:flex;align-items:center;gap:12px;font-size:clamp(22px,4.4dvh,28px)}
 #vol{-webkit-appearance:none;appearance:none;width:min(36vw,170px);height:2px;background:var(--ink);touch-action:pan-x}
 #vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--marker);border:0}
 #vol::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--marker);border:0}
@@ -165,21 +165,21 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 
 /* 일시정지 */
 #pause .paper{width:min(420px,88vw);transform:rotate(1.2deg)}
-#pause h2{margin:0;font:400 clamp(40px,8vh,58px)/1 var(--hand);color:var(--ink)}
-#pause p{margin:8px 0 14px;font-size:clamp(20px,4vh,25px);color:#3a3d44}
+#pause h2{margin:0;font:400 clamp(40px,8dvh,58px)/1 var(--hand);color:var(--ink)}
+#pause p{margin:8px 0 14px;font-size:clamp(20px,4dvh,25px);color:#3a3d44}
 #pause .choices{flex-direction:row;gap:26px}
 
 /* 결과 (게임오버 / 아침 6시) */
 #result .paper{width:min(460px,88vw);transform:rotate(-1deg);text-align:left}
-#resultTitle{margin:0;font:400 clamp(58px,13vh,100px)/.9 var(--hand);color:var(--marker)}
+#resultTitle{margin:0;font:400 clamp(58px,13dvh,100px)/.9 var(--hand);color:var(--marker)}
 #game.win #resultTitle{color:var(--ink)}
-#resultSub{margin:8px 0 16px;font-size:clamp(22px,4.4vh,28px);color:#3a3d44}
+#resultSub{margin:8px 0 16px;font-size:clamp(22px,4.4dvh,28px);color:#3a3d44}
 #result .choices{flex-direction:row;gap:26px}
 
 /* ---------- 튜토리얼 포스트잇 ---------- */
 #tip{position:absolute;left:50%;top:15%;width:min(540px,88vw);transform:translateX(-50%) rotate(1.3deg);
   background:linear-gradient(170deg,#ebdd79,var(--note) 60%,#d6c55a);color:var(--ink);
-  font:400 clamp(20px,3.9vh,27px)/1.12 var(--hand);padding:24px 48px 16px 24px;
+  font:400 clamp(20px,3.9dvh,27px)/1.12 var(--hand);padding:24px 48px 16px 24px;
   box-shadow:0 14px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .4s}
 #tip::before{content:'';position:absolute;top:-12px;left:50%;width:110px;height:26px;transform:translateX(-50%) rotate(-3deg);background:rgba(212,200,164,.75)}
 #tip.show{opacity:1;pointer-events:auto;cursor:pointer}
@@ -192,6 +192,26 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 @media (orientation:portrait) and (max-width:900px){#rotate{display:flex}}
 #rotate .ph{width:44px;height:76px;border:2px solid var(--osd);border-radius:7px;animation:rot 2.2s infinite}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* ---------- 휴대폰 가로 화면 (키가 낮은 화면) ---------- */
+@media (pointer:coarse){ .pcOnly{display:none} }
+@media (hover:hover) and (pointer:fine){ .mobOnly{display:none} }
+@media (max-height:540px){
+  .paper{padding:18px 18px 12px 46px;background-size:auto,auto,100% 26px,auto}
+  .paper::before{left:32px}
+  .mtape{width:70px;height:20px;top:-9px}
+  #menu{padding:10px max(4vw,env(safe-area-inset-left))}
+  #menu .paper{width:min(680px,72vw);max-height:calc(100dvh - 20px)}
+  #menu h1{font-size:clamp(30px,11dvh,48px);line-height:.95}
+  #menu h1 br{display:none}
+  .sign{margin:4px 0 8px;font-size:clamp(16px,5dvh,22px)}
+  #menu .choices{display:grid;grid-template-columns:auto auto;gap:4px 28px;align-items:baseline}
+  .hand{font-size:clamp(19px,6.2dvh,27px)}
+  #nightSel,#volBox{font-size:clamp(19px,6.2dvh,27px)}
+  #vol{width:min(22vw,140px)}
+  .help{margin-top:8px;font-size:11px;line-height:1.5}
+  #pause .paper,#result .paper{max-height:calc(100dvh - 20px);overflow:auto}
+  #tip{top:8%;padding:16px 40px 12px 18px;font-size:clamp(17px,5dvh,23px)}
+}
 </style>
 </head>
 <body>
@@ -229,7 +249,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
   <div id="menu" class="overlay">
     <div class="paper">
       <span class="mtape l"></span><span class="mtape r"></span>
-      <h1>버러지들을<br>막으세요!</h1>
+      <h1>버러지들을 <br>막으세요!</h1>
       <div class="sign">아침 6시까지 버티면 퇴근. 점장 씀</div>
       <div class="choices">
         <button class="hand" id="btnNew">1일차부터 출근하기</button>
@@ -238,7 +258,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
         <button class="hand" id="btnFull">전체화면으로 보기</button>
         <label id="volBox" class="hand">소리 <input type="range" id="vol" min="0" max="100" step="5"> <span id="volTxt">80</span></label>
       </div>
-      <div class="help">PC: 마우스를 좌우로 움직여 둘러보고, 아래 카메라 테이프에 마우스를 올리면 CCTV가 열려요.<br>키보드: A/D 둘러보기, W 문, F 손전등, S CCTV, 1~0 카메라, ESC 일시정지<br>모바일: 가로 화면과 전체화면으로 하세요. 소리를 켜면 더 무서워요.</div>
+      <div class="help"><span class="pcOnly">PC: 마우스를 좌우로 움직여 둘러보고, 아래 카메라 테이프에 마우스를 올리면 CCTV가 열려요.<br>키보드: A/D 둘러보기, W 문, F 손전등, S CCTV, 1~0 카메라, ESC 일시정지<br></span><span class="mobOnly">화면 양옆 ◀ ▶로 둘러보고, 아래 CCTV 바를 탭하면 카메라가 열려요. 전체화면 + 소리 켜기 추천!</span></div>
     </div>
   </div>
 
@@ -308,13 +328,27 @@ const CAM_SHOWS = { c5:['c5','C'], c9:['L'], c10:['R'] };
    ai: 1~5일차 공격성(0~20) / interval: 이동 시도 간격(초) / patience: 문이 닫혀 있으면 포기하는 시간
    freeze: 카메라로 보고 있으면 못 움직임 / face: 얼굴 사진 파일 / laugh: 움직일 때 웃음소리 */
 const CHARS = [
-  {id:'boss', name:'김울', shape:'face', face:'boss.webp', model:'robot.glb' /* CC0 모델 (RobotExpressive, Tomás Laulhé) 위에 김울을 덮어씀. null 이면 코드로 만든 몸 사용 */,
+  {id:'boss', name:'김울', shape:'face', face:'boss.webp',
+   /* 점프스케어: 몸이 달려든 뒤 얼굴 클로즈업 사진이 화면을 덮침. eyes/mouth = 사진 비율 0~1 좌표, time = 전체 길이(초). scare 를 지우면 예전 점프스케어 */
+   scare:{ img:'boss.webp', eyes:[[.235,.265],[.685,.27]], mouth:[.46,.575], time:2.6 },
+   model:'robot.glb' /* CC0 모델 (RobotExpressive, Tomás Laulhé) 위에 김울을 덮어씀. null 이면 코드로 만든 몸 사용 */,
    outfit:{ shirt:0xeeeef0, pants:0x121317, hair:0x0e0b09, skin:0xe2b496 }, gesture:'ThumbsUp' /* 가끔 하는 동작 */,
    /* 사진 그대로 쓰기 (photo 를 지우면 위의 3D 모델 사용) */
-   photo:'kimul.webp',
+   photo:'kimul.webp', photoH:2.45 /* 사진 속 사람 키(미터) — 클수록 캐릭터가 커짐 */,
    photoEyes:[[.385, .19], [.49, .188]], glowEyes:false /* true 면 눈이 빨갛게 빛남 */,
    photoCut:[[.33,.05],[.43,.02],[.55,.06],[.58,.17],[.57,.22],[.68,.24],[.83,.3],[.95,.4],[1,.48],[1,.6],[.9,.59],[.76,.6],[.73,.66],[.76,.8],[.75,.9],[.71,1],[.35,1],[.31,.9],[.26,.8],[.25,.71],[.27,.62],[.24,.5],[.15,.47],[.08,.38],[.11,.32],[.2,.27],[.32,.24],[.32,.15]], color:'#16181d', accent:'#e8e8e8', eye:'#ff2a2a', start:'c1',
    next:{c1:['c2'], c2:['c3'], c3:['c8'], c8:['R']}, ai:[3,5,8,11,15], interval:4.5, patience:6, freeze:true, laugh:true},
+  /* 서호: 무대(김울 옆) → 무대 앞 홀 → 파티룸 → 중앙 통로 → 왼쪽 복도 → 왼쪽 문  또는  환풍구(V)
+     환풍구에 들어가면 점점 다가오는 소리가 남 → 환풍구 손전등을 비추면 물러남 (ventFlash 초) */
+  {id:'seoho', name:'서호', shape:'face', photo:'seoho.webp', photoH:2.6, photoFoot:.91, keyGreen:false,
+   photoEyes:[[.344, .213], [.432, .21]], glowEyes:true,
+   /* 점프스케어: crop = 사진에서 얼굴 부분만 잘라 씀 [왼,위,오른,아래]. eyes/mouth 는 잘라낸 얼굴 기준 0~1 좌표.
+      eyeR/mouthR = 눈구멍/입 크기, focus = 화면 가운데에 올 세로 위치, style:'drop' = 위에서 떨어지며 고개를 꺾음 */
+   scare:{ img:'seoho.webp', crop:[.185,.11,.59,.337], eyes:[[.39,.454],[.609,.441]], mouth:[.51,.686], eyeR:.1, mouthR:.17, focus:.52, style:'drop', time:2.9 },
+   photoCut:[[.247,.188],[.353,.145],[.467,.147],[.52,.193],[.505,.25],[.49,.285],[.62,.3],[.68,.33],[.71,.36],[.72,.45],[.705,.555],[.685,.61],[.675,.64],[.69,.78],[.7,.835],[.635,.842],[.6,.8],[.545,.72],[.5,.69],[.47,.735],[.462,.835],[.43,.905],[.335,.905],[.33,.86],[.342,.755],[.335,.655],[.27,.69],[.22,.66],[.19,.62],[.15,.53],[.135,.44],[.155,.37],[.215,.32],[.3,.29],[.275,.25],[.245,.215]],
+   color:'#1a1c22', accent:'#d8d2c4', eye:'#ff2a2a', start:'c1',
+   next:{c1:['c2'], c2:['c4'], c4:['c5'], c5:['c7', 'V'], c7:['L']}, ai:[2,4,7,10,13], interval:5, patience:6,
+   vent:{ steps:4 /* 환풍구 안에서 다가오는 단계 */, dropTime:[7,6,5,4.5,4] /* 마지막 단계 후 떨어지기까지(초) */, ventFlash:1.2 }},
 ];
 /* 창고의 버려진 캐릭터 — 노래(오르골)를 틀어놔야 가만히 있음 */
 const BOX_CHAR = {id:'toto', name:'토토', shape:'rabbit', color:'#77714a', accent:'#b3aa86', eye:'#ff3a3a', broken:true,
@@ -351,8 +385,26 @@ function initAudio(){
     if(!soundsLoaded){ soundsLoaded = true; loadSoundFiles(); }
   }catch(e){}
 }
+/* 항상 쓰는 녹음 소리 (USE_SOUND_FILES 와 상관없음). start = 파일에서 시작 위치(초), dur = 길이(초), vol = 크기 배율 */
+const CLIP_SOUNDS = {
+  flashSting:{ src:'flash_sting.mp3', start:.95, dur:3.7, vol:6 },   // 문 앞의 캐릭터를 손전등으로 비췄을 때
+  winSong:{ src:'win_song.mp3', start:.9, dur:9.3, vol:5 },           // 6시가 되면 (버텼을 때)
+};
+let clipPlaying = {}, clipSrc = {};
+function stopClip(k){ const s = clipSrc[k]; if(s) try{ s.stop(); }catch(e){} clipSrc[k] = null; clipPlaying[k] = false; }
+function playClip(k, pan = 0){
+  const c = CLIP_SOUNDS[k];
+  if(!AC || !BUF[k] || clipPlaying[k]) return !!(AC && BUF[k]);   // 이미 나오는 중이면 겹쳐 틀지 않음
+  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = BUF[k]; g.gain.value = c.vol;
+  s.connect(g); g.connect(out(pan)); s.start(0, c.start, c.dur);
+  clipPlaying[k] = true; clipSrc[k] = s; s.onended = () => { if(clipSrc[k] === s){ clipPlaying[k] = false; clipSrc[k] = null; } };
+  return true;
+}
 function loadSoundFiles(){
-  if(!USE_SOUND_FILES || location.protocol === 'file:') return;
+  if(location.protocol === 'file:') return;
+  for(const k in CLIP_SOUNDS)
+    fetch(CLIP_SOUNDS[k].src).then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if(ab) AC.decodeAudioData(ab, b => { BUF[k] = b; }, () => {}); }).catch(() => {});
+  if(!USE_SOUND_FILES) return;
   for(const k in SOUND_FILES){
     fetch(SOUND_FILES[k]).then(r => r.ok ? r.arrayBuffer() : null).then(ab => {
       if(!ab) return;
@@ -413,6 +465,7 @@ const sfx = {
   doorOpen(p){ if(playFile('doorOpen', p)) return; noise(.35, .25, 'highpass', 2500, p); tone(120, .25, 'square', .06, 200, p); noise(.2, .4, 'lowpass', 400, p, .3); },
   step(p, v = 1){ if(playFile('step', p, v)) return; for(let i = 0; i < 4; i++){ noise(.12, .4 * v, 'lowpass', 220, p, i * .38); tone(55, .1, 'sine', .2 * v, 40, p, i * .38); } },
   knock(p){ if(playFile('knock', p)) return; for(let i = 0; i < 3; i++){ noise(.1, .7, 'lowpass', 300, p, i * .2); tone(70, .14, 'sine', .4, 45, p, i * .2); } },
+  camGlitch(){ if(playFile('camGlitch')) return; noise(1.6, .07, 'highpass', 2500); noise(.25, .1, 'bandpass', 900); tone(60, .3, 'sawtooth', .03, 40); },
   vent(v){ if(playFile('vent', 0, v)) return; for(let i = 0; i < 4; i++){ tone(300 + Math.random() * 400, .12, 'square', .05 * v, 120, 0, i * .18); noise(.1, .3 * v, 'bandpass', 1800, 0, i * .18); } },
   flash(){ if(playFile('flash')) return; tone(2600, .02, 'square', .05); },
   retreat(){ if(playFile('retreat')) return; for(let i = 0; i < 6; i++) noise(.1, .3 * (1 - i / 6), 'bandpass', 1500, 0, i * .12); tone(200, .6, 'sawtooth', .08, 80); },
@@ -436,6 +489,12 @@ const sfx = {
   bootDone(){ [660, 880, 1320].forEach((f, i) => tone(f, .12, 'square', .06, null, 0, i * .1)); },
   sting(){ if(playFile('sting')) return; tone(98, 1.4, 'sawtooth', .14, 49); tone(104, 1.4, 'sawtooth', .12, 52); noise(1, .2, 'bandpass', 700); },
   scream(){ if(playFile('scream')) return; harsh(1.5, .55); },
+  boom(){ if(!AC) return; tone(70, .9, 'sine', .9, 28); noise(.5, .8, 'lowpass', 180); },   // 쿵 (달려들 때)
+  faceHit(){ // 얼굴이 덮칠 때: 일그러진 비명 + 쇳소리 + 낮은 울림
+    if(playFile('scream')) return;
+    harsh(2.1, .75); tone(46, 2, 'sawtooth', .35, 30); tone(1900, 1.6, 'square', .05, 2600);
+    noise(.25, .9, 'highpass', 1200); for(let i = 0; i < 8; i++) noise(.08, .5, 'bandpass', 800 + Math.random() * 3000, (Math.random() - .5) * 1.6, .2 + i * .17);
+    sfx.laugh(); },
   chime(){ if(playFile('chime')) return;
     [0, .6, 1.2, 1.8, 2.4].forEach(d => { tone(1047, 1.5, 'sine', .18, null, 0, d); tone(1568, 1.2, 'sine', .06, null, 0, d); });
     for(let i = 0; i < 14; i++) noise(.35, .12, 'bandpass', 1200 + Math.random() * 1500, (Math.random() - .5), 3 + i * .12); },
@@ -1218,18 +1277,18 @@ function buildPhotoBot(def){
     x.save(); x.clip(); x.drawImage(img, 0, 0); x.restore();
     // 2) 윤곽 안에 남은 풀밭(초록) 지우기
     const im = x.getImageData(0, 0, w, h), d = im.data;
-    for(let i = 0; i < d.length; i += 4){ const r = d[i], g = d[i+1], b = d[i+2]; if(g > r + 12 && g > b + 8) d[i+3] = 0; }
+    if(def.keyGreen !== false) for(let i = 0; i < d.length; i += 4){ const r = d[i], g = d[i+1], b = d[i+2]; if(g > r + 12 && g > b + 8) d[i+3] = 0; }
     x.putImageData(im, 0, 0);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     mat.map = t; mat.needsUpdate = true;
-    const H = PHOTO_H, Wd = H * w / h;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(Wd, H), mat); plane.position.y = H / 2; plane.castShadow = true; plane.receiveShadow = true;
+    const H = def.photoH || PHOTO_H, Wd = H * w / h, lift = -(1 - (def.photoFoot || 1)) * H; // photoFoot: 사진에서 발바닥 높이(0~1) → 바닥에 붙임
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(Wd, H), mat); plane.position.y = H / 2 + lift; plane.castShadow = true; plane.receiveShadow = true;
     body.add(plane);
     // 3) 빛나는 눈
     if(def.glowEyes) for(const [u, v] of def.photoEyes){
-      const e = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), irisM); e.position.set((u - .5) * Wd, (1 - v) * H, .01); body.add(e);
+      const e = new THREE.Mesh(new THREE.SphereGeometry(.012, 10, 8), irisM); e.position.set((u - .5) * Wd, (1 - v) * H + lift, .01); body.add(e);
     }
-    const ey = (1 - def.photoEyes[0][1]) * H;
+    const ey = (1 - def.photoEyes[0][1]) * H + lift;
     head.position.set(0, ey, 0);
     m.headY = ey; m.jumpDist = .9;
   };
@@ -1658,17 +1717,17 @@ const PAN = { L:-.8, R:.8, C:0, c7:-.6, c8:.6, c5:0 };
 const isDoor = p => p === 'L' || p === 'R' || p === 'C';
 
 function startNight(n){
-  initAudio();
+  initAudio(); stopClip('winSong');
   Object.assign(S, { mode:'play', night:n, t:0, view:'C', viewPos:1,
     door:{L:false, C:false, R:false}, hyd:{L:100, C:100, R:100}, broken:{L:false, C:false, R:false}, dAnim:{L:0, C:0, R:0}, warnT:{L:0, C:0, R:0},
-    flash:false, camUp:false, camAnim:0, cam:'c1', burst:0, attacker:null, attackT:0, jumpT:0, camHP:100, reboot:0, camDead:false });
-  S.chars = CHARS.map((def, i) => ({ def, pos:def.start, timer:def.interval * (1 + i * .25), seen:false, blockT:0 }));
+    flash:false, camUp:false, camAnim:0, cam:'c1', burst:0, glitchT:0, glitchCam:null, attacker:null, attackT:0, jumpT:0, camHP:100, reboot:0, camDead:false });
+  S.chars = CHARS.map((def, i) => ({ def, pos:def.start, timer:def.interval * (1 + i * .25), seen:false, blockT:0, vStage:0, vFlash:0, vDrop:0 }));
   S.vent = { stage:0, timer:VENT_CHAR.interval * 1.5, flashT:0, dropT:0 };
   S.box = { music:true, offIn:randOff(), anger:0 };
   setMusic(true);
   resetModels();
   startAmb();
-  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 무언가 깨어납니다.', 14000);
+  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br><b>서호</b>는 왼쪽 문이나 <b>환풍구</b>로 와요. 환풍구에서 덜컹 소리가 나면 환풍구를 손전등으로 비추세요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 무언가 깨어납니다.', 14000);
   else showTip(`${n}일차. 놈들이 더 자주 움직여요.`, 3500);
 }
 function resetModels(){
@@ -1680,13 +1739,43 @@ function tryMove(c){
   if(ai <= 0 || S.attacker) return;
   if(Math.random() * 20 >= ai) return;
   if(c.def.freeze && S.camUp && camWorks() && (CAM_SHOWS[S.cam] || [S.cam]).includes(c.pos)) return;
+  if(c.pos === 'V') return; // 환풍구 안은 ventTick 에서 처리
   if(isDoor(c.pos)){ if(!S.door[c.pos]){ S.attacker = c; S.attackT = 0; } return; }
   const np = rnd(c.def.next[c.pos]);
-  const shown = (CAM_SHOWS[S.cam] || [S.cam]);
-  if(S.camUp && (shown.includes(c.pos) || shown.includes(np))) S.burst = .7;
+  camGlitchIf(c.pos, np);
   c.pos = np; c.blockT = 0; c.seen = false;
+  if(np === 'V'){ c.vStage = 1; c.vFlash = 0; c.vDrop = 0; sfx.vent(.4); }
   if(c.def.laugh) sfx.laugh(PAN[np] || 0);
   if(np in PAN) sfx.step(PAN[np], isDoor(np) ? 1 : .6);
+}
+/* 보고 있는 카메라에서 캐릭터가 움직이면: 화면이 지지직거리다가 CAM_GLITCH 초 뒤에 다시 보임 */
+const CAM_GLITCH = 2;
+function camGlitchIf(from, to){
+  const shown = CAM_SHOWS[S.cam] || [S.cam];
+  if(!S.camUp || !(shown.includes(from) || shown.includes(to))) return;
+  S.glitchT = CAM_GLITCH; S.glitchCam = S.cam; sfx.camGlitch();
+}
+function glitching(){ return S.glitchT > 0 && S.glitchCam === S.cam; }
+/* 환풍구를 타는 캐릭터 (서호): 단계마다 덜컹 소리 → 마지막 단계에서 버티면 떨어져 덮침. 환풍구 손전등으로 쫓아냄 */
+const VENT_USED = VENT_CHAR.enabled || CHARS.some(d => d.vent);
+function ventTick(c, dt){
+  const v = c.def.vent;
+  if(S.flash === 'V' && !S.camUp && c.vStage >= 2){
+    c.vFlash += dt;
+    if(c.vFlash >= v.ventFlash){ camGlitchIf('V', c.def.start); c.pos = c.def.start; c.vStage = 0; c.vFlash = 0; c.vDrop = 0; c.timer = c.def.interval * 2; sfx.retreat(); }
+    return;
+  }
+  c.vFlash = Math.max(0, c.vFlash - dt * .5);
+  if(c.vStage >= v.steps){
+    c.vDrop += dt;
+    if(c.vDrop >= v.dropTime[nightIdx()] && !S.attacker){ S.attacker = c; S.attackT = 0; }
+    return;
+  }
+  c.timer -= dt;
+  if(c.timer <= 0){
+    c.timer = c.def.interval * (.6 + Math.random() * .3);
+    if(Math.random() * 20 < aiOf(c.def.ai) + 4){ c.vStage++; sfx.vent(.35 + c.vStage * .2); }
+  }
 }
 function updateVent(dt){
   if(!VENT_CHAR.enabled) return;
@@ -1742,7 +1831,8 @@ function setFlash(target){
   if(S.mode !== 'play' || S.camUp) target = false;
   if(target === S.flash) return;
   S.flash = target; if(target) sfx.flash();
-  if(target && target !== 'V'){ const c = S.chars.find(c => c.pos === target && !S.door[target]); if(c && !c.seen){ c.seen = true; sfx.sting(); } }
+  // 문 앞에 누가 있으면: 녹음한 소리 (파일을 못 불러오면 예전 효과음)
+  if(target && target !== 'V'){ const c = S.chars.find(c => c.pos === target && !S.door[target]); if(c){ c.seen = true; if(!playClip('flashSting', PAN[target] || 0)) sfx.sting(); } }
 }
 const PAN_SPEED = 1.8;
 let mousePan = 0, keyPan = 0, touchPan = 0;
@@ -1773,7 +1863,103 @@ function resetCams(){
 function jumpscare(c){
   $('tip').classList.remove('show');
   S.mode = 'jump'; S.jumpChar = c; S.jumpT = 0; S.camUp = false; S.camAnim = 0; S.flash = false; stopAmb(); sfx.scream();
-  if(navigator.vibrate) try{ navigator.vibrate([300, 100, 500]); }catch(e){}
+  const sc = c.def.scare && SCARE[c.def.id];
+  if(sc && sc.ready){ sfx.boom(); sc.hit = false; }
+  if(c.pos === 'V') sfx.vent(1.6); // 환풍구에서 떨어짐: 쾅 덜컹
+  if(navigator.vibrate) try{ navigator.vibrate(sc ? [200, 60, 900, 80, 400] : [300, 100, 500]); }catch(e){}
+}
+/* ---------- 얼굴 점프스케어 (화면 전체를 덮는 사진) ----------
+   사진을 미리 무섭게 가공: 핏기 도는 붉은 색감 + 높은 대비 + 텅 빈 검은 눈구멍 + 빨간 눈동자 + 벌어진 입 */
+const SCARE = {}, scareCv = document.createElement('canvas'), scareX = scareCv.getContext('2d');
+scareCv.id = 'scareFx';
+scareCv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:3';
+document.getElementById('game').appendChild(scareCv);
+for(const def of CHARS) if(def.scare){
+  const sc = SCARE[def.id] = { def:def.scare, ready:false, hit:false, cv:document.createElement('canvas') }, img = new Image();
+  img.onload = () => {
+    // crop 이 있으면 얼굴 부분만 잘라서 크게 (작은 사진도 화면을 덮을 수 있게)
+    const cr = def.scare.crop || [0, 0, 1, 1], iw0 = img.naturalWidth, ih0 = img.naturalHeight;
+    const cx0 = cr[0] * iw0, cy0 = cr[1] * ih0, cwid = (cr[2] - cr[0]) * iw0, chei = (cr[3] - cr[1]) * ih0;
+    const up = Math.max(1, 720 / cwid), w = Math.round(cwid * up), h = Math.round(chei * up), c = sc.cv; c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    x.filter = 'contrast(1.55) saturate(.55) brightness(.82)'; x.drawImage(img, cx0, cy0, cwid, chei, 0, 0, w, h); x.filter = 'none';
+    // 붉은 색감
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = '#ff7a6a'; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'source-over';
+    const s = Math.min(w, h), eR = s * (def.scare.eyeR || .15), mR = s * (def.scare.mouthR || .2);
+    // 텅 빈 눈구멍
+    for(const [u, v] of def.scare.eyes){
+      const ex = u * w, ey = v * h;
+      x.save(); x.translate(ex, ey); x.scale(1, .72);
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, eR);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.5, 'rgba(0,0,0,.96)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, eR, 0, Math.PI * 2); x.fill(); x.restore();
+    }
+    // 벌어진 입 (검은 구멍)
+    const [mu, mv] = def.scare.mouth, mx = mu * w, my = mv * h;
+    x.save(); x.translate(mx, my); x.scale(1, .42);
+    const mg = x.createRadialGradient(0, 0, 0, 0, 0, mR);
+    mg.addColorStop(0, 'rgba(0,0,0,1)'); mg.addColorStop(.45, 'rgba(15,0,0,.95)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = mg; x.beginPath(); x.arc(0, 0, mR, 0, Math.PI * 2); x.fill(); x.restore();
+    // 가장자리 어둡게
+    const vg = x.createRadialGradient(w / 2, h * .45, s * .3, w / 2, h * .45, Math.max(w, h) * .75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.9)'); x.fillStyle = vg; x.fillRect(0, 0, w, h);
+    sc.ready = true;
+  };
+  img.src = def.scare.img;
+}
+// 매 프레임 그리기. t = 점프스케어 시작 후 시간(초)
+function drawScare(sc, t){
+  const W = scareCv.clientWidth, H = scareCv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  if(scareCv.width !== Math.round(W * dpr)){ scareCv.width = Math.round(W * dpr); scareCv.height = Math.round(H * dpr); }
+  const x = scareX, cw = scareCv.width, ch = scareCv.height, T = sc.def.time, HIT = .42;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  if(t < HIT){ x.clearRect(0, 0, cw, ch); return; }               // 처음엔 몸이 달려듦 (3D)
+  if(!sc.hit){ sc.hit = true; sfx.faceHit(); }
+  x.fillStyle = '#000'; x.fillRect(0, 0, cw, ch);
+  if(t > T - .35){                                                // 마지막: 암전 + 지지직
+    if(Math.random() < .5) for(let i = 0; i < 60; i++){ x.fillStyle = `rgba(255,255,255,${Math.random() * .25})`; x.fillRect(0, Math.random() * ch, cw, 2 + Math.random() * 6); }
+    return;
+  }
+  const k = t - HIT, img = sc.cv, iw = img.width, ih = img.height;
+  // 화면을 꽉 채운 뒤 계속 다가옴 (처음 0.08초는 확 튀어나옴)
+  const drop = sc.def.style === 'drop', fit = Math.max(cw / iw, ch / ih * .8);
+  const zoom = drop ? (1.12 + k * .25) * fit : (k < .08 ? .45 + k / .08 * .6 : 1.05 + (k - .08) * .2) * fit;
+  const sx = (Math.random() - .5) * cw * .04, sy = (Math.random() - .5) * ch * .04;  // 덜덜 떨림
+  // drop: 위에서 뚝 떨어져 내려옴 + 고개를 옆으로 꺾고 경련 + 가끔 얼굴이 세로로 늘어남
+  let fall = 0, rot = 0, stretch = 1;
+  if(drop){
+    if(k < .13) fall = -((1 - k / .13) ** 2) * ch * 1.15;
+    rot = -.34 + Math.sin(k * 2.5) * .06 + (Math.random() < .2 ? (Math.random() - .5) * .7 : 0);
+    if(Math.random() < .22) stretch = 1.12 + Math.random() * .3;
+  }
+  // 눈~코 사이(사진 세로 focus 지점)를 화면 가운데에
+  const dw = iw * zoom, dh = ih * zoom, fy = sc.def.focus || .38, dx = -dw / 2, dy = -dh * fy;
+  x.save(); x.translate(cw / 2 + sx, ch * .5 + sy + fall); x.rotate(rot); x.scale(1, stretch);
+  x.drawImage(img, dx, dy, dw, dh);
+  if(drop && Math.random() < .3){ x.globalAlpha = .35; x.drawImage(img, dx + (Math.random() - .5) * dw * .08, dy, dw, dh); x.globalAlpha = 1; } // 겹쳐 보이는 잔상
+  // 빨간 눈동자 (번쩍임)
+  const pulse = .7 + Math.random() * .3;
+  for(const [u, v] of sc.def.eyes){
+    const ex = dx + u * dw, ey = dy + v * dh, r = dw * .011;
+    const g = x.createRadialGradient(ex, ey, 0, ex, ey, r * 3);
+    g.addColorStop(0, `rgba(255,235,210,${pulse})`); g.addColorStop(.25, `rgba(255,25,15,${pulse})`); g.addColorStop(1, 'rgba(255,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(ex, ey, r * 3, 0, Math.PI * 2); x.fill();
+  }
+  x.restore();
+  // 가끔 가로로 찢어지는 글리치
+  if(Math.random() < .55) for(let i = 0, n = 2 + Math.random() * 5; i < n; i++){
+    const by = Math.random() * ch, bh = 6 + Math.random() * ch * .08, off = (Math.random() - .5) * cw * .14;
+    x.drawImage(scareCv, 0, by, cw, bh, off, by, cw, bh);
+  }
+  // 섬광: 하얗게 / 빨갛게 / 반전
+  const f = Math.random();
+  if(k < .1 || f < .07){ x.fillStyle = 'rgba(255,255,255,.75)'; x.fillRect(0, 0, cw, ch); }
+  else if(f < .2){ x.globalCompositeOperation = 'multiply'; x.fillStyle = '#ff1a1a'; x.fillRect(0, 0, cw, ch); x.globalCompositeOperation = 'source-over'; }
+  else if(f < .25){ x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.globalCompositeOperation = 'source-over'; }
+  // 주사선
+  x.fillStyle = 'rgba(0,0,0,.25)'; for(let yy = 0; yy < ch; yy += 4 * dpr) x.fillRect(0, yy, cw, dpr);
 }
 function gameOver(){
   S.mode = 'over'; resetModels();
@@ -1782,7 +1968,8 @@ function gameOver(){
   $('btnNext').textContent = '다시 출근하기';
 }
 function win(){
-  S.mode = 'win'; S.flash = false; stopAmb(); sfx.chime();
+  S.mode = 'win'; S.flash = false; stopAmb(); setMusic(false);
+  stopClip('winSong'); if(!playClip('winSong')) sfx.chime();   // 6시 노래 (파일을 못 불러오면 예전 종소리)
   if(S.night < MAX_NIGHT){ unlocked = Math.max(unlocked, S.night + 1); store.set('ns_unlocked', unlocked); }
   $('resultTitle').textContent = '6:00 AM';
   $('resultSub').textContent = S.night >= MAX_NIGHT ? '5일 내내 버텼어요. 진짜 퇴근!' : `${S.night}일차 버텼어요. 퇴근!`;
@@ -1812,7 +1999,7 @@ function resumeGame(){
 function goLobby(){
   S.paused = false; if(AC) AC.resume();
   S.mode = 'menu'; S.camUp = false; S.camAnim = 0; S.flash = false; S.attacker = null;
-  stopAmb(); resetModels(); $('tip').classList.remove('show'); buildMenu();
+  stopAmb(); stopClip('winSong'); resetModels(); $('tip').classList.remove('show'); buildMenu();
 }
 function update(dt){
   if(S.paused) return;
@@ -1834,8 +2021,9 @@ function update(dt){
     for(const c of S.chars){
       if(isDoor(c.pos) && S.door[c.pos] && c !== S.attacker){
         c.blockT += dt;
-        if(c.blockT >= c.def.patience){ sfx.knock(PAN[c.pos]); c.pos = c.def.start; c.blockT = 0; c.seen = false; continue; }
+        if(c.blockT >= c.def.patience){ sfx.knock(PAN[c.pos]); camGlitchIf(c.pos, c.def.start); c.pos = c.def.start; c.blockT = 0; c.seen = false; continue; }
       }
+      if(c.pos === 'V'){ ventTick(c, dt); continue; }
       c.timer -= dt; if(c.timer <= 0){ c.timer = c.def.interval * (.85 + Math.random() * .3); tryMove(c); }
     }
     if(!S.attacker) updateVent(dt);
@@ -1851,6 +2039,7 @@ function update(dt){
     S.view = VIEWS[Math.round(S.viewPos)];
     S.camAnim = approach(S.camAnim, S.camUp ? 1 : 0, 4, dt);
     S.burst = Math.max(0, S.burst - dt);
+    S.glitchT = Math.max(0, S.glitchT - dt);
     // 카메라 신호
     if(S.reboot > 0){
       S.reboot -= dt;
@@ -1860,7 +2049,9 @@ function update(dt){
       if(Math.random() < CAM_SIG.spikeChance * dt) hurtCam(CAM_SIG.spikeMin + Math.random() * (CAM_SIG.spikeMax - CAM_SIG.spikeMin));
     }
   } else if(S.mode === 'jump'){
-    S.jumpT += dt; if(S.jumpT > 1.5) gameOver();
+    S.jumpT += dt;
+    const sc = S.jumpChar && S.jumpChar.def.scare && SCARE[S.jumpChar.def.id];
+    if(S.jumpT > (sc && sc.ready ? sc.def.time : 1.5)) gameOver();
   }
 }
 
@@ -1896,6 +2087,14 @@ function layoutChars(camPos, dt){
     if(S.mode === 'jump' && S.jumpChar && S.jumpChar.def.id === c.def.id) continue;
     const i = counts[c.pos] = (counts[c.pos] || 0); counts[c.pos]++;
     const sl = SLOT3D[c.pos];
+    if(c.pos === 'V'){ // 환풍구 안: 엎드려 기어옴 (2단계부터 보임)
+      if(S.mode === 'play' && c.vStage >= 2 && S.attacker !== c){
+        m.root.visible = true; m.root.scale.setScalar(.42); m.root.rotation.set(Math.PI / 2, 0, 0);
+        m.root.position.set(0, 2.95, c.vStage === 2 ? -7.6 : c.vStage === 3 ? -5.6 : -3.95);
+        m.body.rotation.z = Math.sin(performance.now() / 260) * .04;
+      } else m.root.visible = false;
+      continue;
+    }
     if(!sl || S.attacker === c || S.mode === 'menu'){ m.root.visible = false; continue; }
     const s = sl[Math.min(i, sl.length - 1)];
     m.root.visible = true; m.root.scale.setScalar(.9); m.root.rotation.set(0, 0, 0);
@@ -2036,6 +2235,9 @@ function render(t, dt){
   if(mode === 'menu') menuLayout(t);
   else if(S.mode !== 'over') layoutChars(_cp, dt);
   if(mode === 'jump' && S.jumpChar){ poseJump(MODELS[S.jumpChar.def.id], S.jumpT); }
+  const scNow = mode === 'jump' && S.jumpChar && S.jumpChar.def.scare && SCARE[S.jumpChar.def.id];
+  if(scNow && scNow.ready){ scareCv.style.display = 'block'; drawScare(scNow, S.jumpT); }
+  else if(scareCv.style.display !== 'none') scareCv.style.display = 'none';
 
   // 포스트 효과
   if(mode === 'office'){
@@ -2050,6 +2252,10 @@ function render(t, dt){
     const q = S.camHP / 100;
     let st = Math.min(1, S.burst * 1.3) + (Math.random() < .02 ? .2 : 0);
     if(!camWorks()) st = .96 + Math.random() * .04;
+    else if(glitching()){   // 캐릭터가 움직이는 중: 거의 안 보이다가 마지막 0.5초에 서서히 돌아옴
+      const g = S.glitchT; st = Math.max(st, g > .5 ? .95 + Math.random() * .05 : (.35 + g * 1.2) + Math.random() * .1);
+      U.uExposure.value = 1.7 * (g > .5 ? .5 + Math.random() * .3 : 1);
+    }
     else if(q < .65){ st += (.65 - q) * 1.15 + (Math.random() < (.7 - q) * .5 ? .35 : 0); U.uExposure.value = 1.7 * (.55 + q * .7); }
     U.uStatic.value = Math.min(1, st);
   } else if(mode === 'jump'){
@@ -2079,9 +2285,13 @@ function placeButtons(mode){
   const show = mode === 'office' && S.mode === 'play' && S.camAnim < .05;
   for(const k in WB_ANCHOR){
     const el = WB_EL[k];
-    if(k === 'V' && !VENT_CHAR.enabled){ el.classList.add('off'); continue; }
+    if(k === 'V' && !VENT_USED){ el.classList.add('off'); continue; }
     if(!show){ el.classList.add('off'); continue; }
-    const a = WB_ANCHOR[k]; _v.set(a[0], a[1], a[2]).project(officeCam);
+    const a = WB_ANCHOR[k];
+    // 카메라 뒤쪽/옆쪽에 있는 버튼은 숨김 (안 그러면 뒤집혀서 화면에 따라다님)
+    _v.set(a[0], a[1], a[2]).applyMatrix4(officeCam.matrixWorldInverse);
+    if(_v.z > -.3 || Math.abs(_v.x) > -_v.z * 1.2){ el.classList.add('off'); continue; }
+    _v.set(a[0], a[1], a[2]).project(officeCam);
     if(_v.z > 1 || _v.z < -1){ el.classList.add('off'); continue; }
     const [sx, sy] = undistort(_v.x * .5, _v.y * .5, POST.uniforms.uDistort.value, innerWidth / innerHeight);
     if(Math.abs(sx) > .44 || Math.abs(sy) > .44){ el.classList.add('off'); continue; }
@@ -2127,6 +2337,7 @@ function syncUI(){
   const ce = $('camErr');
   if(S.reboot > 0){ ce.className = ''; ce.innerHTML = `카메라 재부팅 중 ${pct}%`; }
   else if(S.camHP <= 0){ ce.className = ''; ce.innerHTML = '신호 없음<small>카메라를 내리고 책상 위 초기화 버튼을 누르세요</small>'; }
+  else if(glitching()){ ce.className = 'warn'; ce.textContent = '신호 간섭'; }
   else if(S.camHP < 35){ ce.className = 'warn'; ce.textContent = '신호 약함'; }
   else { ce.className = ''; ce.textContent = ''; }
   const mb = $('musicBtn');
@@ -2259,7 +2470,7 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 
-window.NS = { S, startNight, jumpscare, win, update, sfx, MODELS, renderer, render, scene, THREE, POST, postScene, postCam, rt };
+window.NS = { S, startNight, jumpscare, SCARE, drawScare, win, update, sfx, MODELS, renderer, render, scene, THREE, POST, postScene, postCam, rt };
 </script>
 </body>
 </html>
