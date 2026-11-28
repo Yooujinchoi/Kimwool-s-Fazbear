@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="버러지">
+<meta name="apple-mobile-web-app-title" content="김울의 피자가게">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>버러지들을 막으세요!</title>
+<title>김울의 피자가게</title>
 <script>
   // 앱 설치: 안드로이드 크롬이 '설치 가능' 신호를 일찍 보낼 수 있어서 미리 받아 둠
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._installEvt = e; window.dispatchEvent(new Event('installready')); });
@@ -167,21 +167,33 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #game.over #result,#game.win #result{display:flex;justify-content:center}
 #game.paused #pause{display:flex;justify-content:center;z-index:4;background:rgba(0,0,0,.55)}
 
-/* 메뉴: 벽에 붙은 점장 공지 */
-#menu{justify-content:flex-start;padding-left:max(6vw,env(safe-area-inset-left))}
-#menu .paper{width:min(470px,90vw);max-height:94dvh;overflow:auto;transform:rotate(-1.6deg)}
-#menu h1{margin:0;font-family:var(--hand);font-weight:400;color:var(--marker);font-size:clamp(44px,10dvh,80px);line-height:.92;transform:rotate(-2deg);text-shadow:0 0 1px rgba(176,20,28,.7)}
-.sign{margin:6px 0 14px;font-size:clamp(20px,4dvh,26px);color:#3a3d44}
-.choices{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-#nightSel{display:flex;align-items:baseline;gap:14px;font-size:clamp(22px,4.4dvh,28px)}
-#nightSel button{font-size:inherit;min-width:24px}
-#nightSel button:disabled{color:rgba(31,34,40,.35);text-decoration:line-through;cursor:default}
-#volBox{display:flex;align-items:center;gap:12px;font-size:clamp(22px,4.4dvh,28px)}
-#vol{-webkit-appearance:none;appearance:none;width:min(36vw,170px);height:2px;background:var(--ink);touch-action:pan-x}
-#vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--marker);border:0}
-#vol::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--marker);border:0}
+/* 메뉴: 타이틀 화면 (검은 화면 + 지지직 얼굴 + 흰 글씨 >> 메뉴) */
+#menu{padding:0;background:#000;align-items:stretch;z-index:6}
+#titleBg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tmenu{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;
+  padding:max(5dvh,env(safe-area-inset-top)) 24px 9dvh max(4.5vw,env(safe-area-inset-left));height:100%;box-sizing:border-box;pointer-events:none}
+.ttl{margin:0;font:400 clamp(34px,8.6dvh,72px)/1.08 var(--mono);color:#f2f2f2;letter-spacing:.04em;text-shadow:0 0 6px rgba(255,255,255,.25);animation:ttlFlick 5s steps(1) infinite}
+@keyframes ttlFlick{0%,92%,100%{opacity:1}93%{opacity:.55}95%{opacity:.9}97%{opacity:.4}}
+.tlist{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(4px,1.6dvh,14px);pointer-events:auto}
+.titem{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;margin:0;color:#e9e9e9;cursor:pointer;text-align:left;
+  font:400 clamp(20px,5dvh,38px)/1.15 var(--mono);letter-spacing:.03em;-webkit-tap-highlight-color:transparent}
+.titem::before{content:'>>';width:2.1em;flex:none;visibility:hidden}
+.titem.sel::before{visibility:visible}
+.titem.sel{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.35)}
+.titem small{font-size:.5em;opacity:.65;margin-left:.2em}
+#nightSel{font-size:clamp(15px,3.4dvh,24px);gap:.7em}
+#nightSel span{opacity:.75}
+#nightSel button{background:none;border:0;padding:0 .15em;color:inherit;font:inherit;cursor:pointer;min-width:1.2em}
+#nightSel button:hover{color:#fff;text-decoration:underline}
+#nightSel button:disabled{color:rgba(255,255,255,.22);cursor:default;text-decoration:none}
+#volBox{font-size:clamp(15px,3.4dvh,24px)}
+#vol{-webkit-appearance:none;appearance:none;width:min(30vw,160px);height:2px;background:#bbb;touch-action:pan-x}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:#fff;border:0}
+#vol::-moz-range-thumb{width:14px;height:14px;background:#fff;border:0;border-radius:0}
 #volTxt{min-width:2em}
-.help{margin-top:12px;font:400 12px/1.7 var(--mono);color:rgba(31,34,40,.72)}
+#nightSel::before,#volBox::before{width:calc(2.1em * 1.55)}   /* 큰 글씨 메뉴와 줄 맞춤 */
+.tver{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:8px;z-index:1;font:400 12px/1 var(--mono);color:rgba(255,255,255,.55)}
+.thelp{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:1;width:max-content;max-width:70vw;text-align:center;font:400 11px/1.3 var(--mono);color:rgba(255,255,255,.45)}
 .ver{position:absolute;right:14px;bottom:8px;font:700 12px/1 var(--mono);color:rgba(31,34,40,.6);letter-spacing:.02em}
 
 /* 일시정지 */
@@ -220,16 +232,15 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
   .paper{padding:18px 18px 12px 46px;background-size:auto,auto,100% 26px,auto}
   .paper::before{left:32px}
   .mtape{width:70px;height:20px;top:-9px}
-  #menu{padding:10px max(4vw,env(safe-area-inset-left))}
-  #menu .paper{width:min(680px,72vw);max-height:calc(100dvh - 20px)}
-  #menu h1{font-size:clamp(30px,11dvh,48px);line-height:.95}
-  #menu h1 br{display:none}
+  .tmenu{padding:max(4dvh,env(safe-area-inset-top)) 16px 8dvh max(4vw,env(safe-area-inset-left))}
+  .ttl{font-size:clamp(24px,9.5dvh,42px)}
+  .tlist{gap:1px}
+  .titem{font-size:clamp(16px,6.4dvh,26px)}
   .sign{margin:4px 0 8px;font-size:clamp(16px,5dvh,22px)}
-  #menu .choices{display:grid;grid-template-columns:auto auto;gap:4px 28px;align-items:baseline}
+  .thelp{display:none}
   .hand{font-size:clamp(19px,6.2dvh,27px)}
-  #nightSel,#volBox{font-size:clamp(19px,6.2dvh,27px)}
-  #vol{width:min(22vw,140px)}
-  .help{margin-top:8px;font-size:11px;line-height:1.5}
+  #nightSel,#volBox{font-size:clamp(13px,4.6dvh,19px)}
+  #vol{width:min(22vw,130px)}
   #pause .paper,#result .paper{max-height:calc(100dvh - 20px);overflow:auto}
   #tip{top:8%;padding:16px 40px 12px 18px;font-size:clamp(17px,5dvh,23px)}
 }
@@ -268,21 +279,21 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
   <div id="tip"></div>
 
   <div id="menu" class="overlay">
-    <div class="paper">
-      <span class="mtape l"></span><span class="mtape r"></span>
-      <h1>버러지들을 <br>막으세요!</h1>
-      <div class="sign">아침 6시까지 버티면 퇴근. 점장 씀</div>
-      <div class="choices">
-        <button class="hand" id="btnNew">1일차부터 출근하기</button>
-        <button class="hand" id="btnCont">이어서 출근하기</button>
-        <div id="nightSel"></div>
-        <button class="hand" id="btnInstall" style="display:none">📲 폰에 앱으로 설치하기</button>
-        <button class="hand" id="btnFull">전체화면으로 보기</button>
-        <label id="volBox" class="hand">소리 <input type="range" id="vol" min="0" max="100" step="5"> <span id="volTxt">80</span></label>
+    <!-- 타이틀 화면: 검은 화면 + 지지직거리는 캐릭터 얼굴(민준/서호/김울) + 왼쪽 위 제목 + >> 메뉴 -->
+    <canvas id="titleBg"></canvas>
+    <div class="tmenu">
+      <h1 class="ttl">김울의<br>피자가게</h1>
+      <div class="tlist">
+        <button class="titem" id="btnNew">새 게임</button>
+        <button class="titem" id="btnCont">이어하기</button>
+        <div class="titem nights" id="nightSel"></div>
+        <button class="titem" id="btnInstall" style="display:none">앱으로 설치</button>
+        <button class="titem" id="btnFull">전체화면</button>
+        <label class="titem" id="volBox">소리 <input type="range" id="vol" min="0" max="100" step="5"> <span id="volTxt">80</span></label>
       </div>
-      <div class="ver" id="verMenu"></div>
-      <div class="help"><span class="pcOnly">PC: 마우스를 좌우로 움직여 둘러보고, 아래 카메라 테이프에 마우스를 올리면 CCTV가 열려요.<br>키보드: A/D 둘러보기, W 문, F 손전등, S CCTV, 1~0 카메라, ESC 일시정지<br></span><span class="mobOnly">화면 양옆 ◀ ▶로 둘러보고, 아래 CCTV 바를 탭하면 카메라가 열려요. 전체화면 + 소리 켜기 추천!</span></div>
     </div>
+    <div class="tver" id="verMenu"></div>
+    <div class="thelp"><span class="pcOnly">마우스로 둘러보기 · 아래 바에 마우스를 올리면 CCTV · A/D 둘러보기 W 문 F 손전등 S CCTV ESC 일시정지</span><span class="mobOnly">양옆 ◀ ▶로 둘러보기 · 아래 CCTV 바 탭 · 전체화면 + 소리 켜기 추천</span></div>
   </div>
 
   <div id="pause" class="overlay">
@@ -333,7 +344,7 @@ const HYD = {
   C:{drain:10, refill:3, unlock:30},
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v1.1', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v1.2', GAME_DATE = '2026.11.29';
 /* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
 const RED_EYES = false;
 const USE_SOUND_FILES = false;
@@ -2504,13 +2515,110 @@ function buildMenu(){
   unlocked = store.get('ns_unlocked', 1);
   const ns = $('nightSel'); ns.innerHTML = '';
   for(let n = 1; n <= MAX_NIGHT; n++){
-    const b = document.createElement('button'); b.className = 'hand'; b.textContent = n; b.disabled = n > unlocked; b.title = n + '일차';
-    b.addEventListener('click', () => startNight(n)); ns.appendChild(b);
+    const b = document.createElement('button'); b.textContent = n; b.disabled = n > unlocked; b.title = n + '일차';
+    b.addEventListener('click', e => { e.stopPropagation(); startNight(n); }); ns.appendChild(b);
   }
-  ns.insertAdjacentHTML('afterbegin', '<span>날짜 고르기</span>');
-  $('btnCont').textContent = `${unlocked}일차 이어서 출근하기`;
+  ns.insertAdjacentHTML('afterbegin', '<span>날짜</span>');
+  $('btnCont').innerHTML = `이어하기 <small>${unlocked}일차</small>`;
   $('btnCont').style.display = unlocked > 1 ? '' : 'none';
+  setTitleSel(0);
 }
+
+/* ---------- 타이틀 메뉴: >> 표시 (마우스를 올리거나 ↑↓ 키로 이동, Enter 로 선택) ---------- */
+let titleSel = 0;
+function titleItems(){ return [...document.querySelectorAll('#menu .titem')].filter(el => getComputedStyle(el).display !== 'none'); }
+// 흑백 + 대비 (아이폰 사파리는 캔버스 filter 가 안 돼서 픽셀을 직접 바꿈)
+function grayCanvas(src, contrast = 1.35, bright = .85){
+  const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const x = cv.getContext('2d'); x.drawImage(src, 0, 0);
+  const im = x.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  for(let i = 0; i < d.length; i += 4){ let v = (d[i] * .3 + d[i+1] * .59 + d[i+2] * .11) * bright; v = (v - 128) * contrast + 128; d[i] = d[i+1] = d[i+2] = v < 0 ? 0 : v > 255 ? 255 : v; }
+  x.putImageData(im, 0, 0); return cv;
+}
+function setTitleSel(i){
+  const it = titleItems(); if(!it.length) return;
+  titleSel = (i + it.length) % it.length;
+  it.forEach((el, k) => el.classList.toggle('sel', k === titleSel));
+}
+document.querySelectorAll('#menu .titem').forEach(el => el.addEventListener('pointerenter', () => { const k = titleItems().indexOf(el); if(k >= 0 && k !== titleSel){ setTitleSel(k); if(AC) sfx.camSwitch(); } }));
+addEventListener('keydown', e => {
+  if(S.mode !== 'menu') return;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); initAudio(); setTitleSel(titleSel + (e.key === 'ArrowDown' ? 1 : -1)); sfx.camSwitch(); }
+  else if(e.key === 'Enter'){ const el = titleItems()[titleSel]; if(el && el.tagName === 'BUTTON'){ e.preventDefault(); initAudio(); el.click(); } }
+});
+
+/* ---------- 타이틀 배경: 민준 · 서호 · 김울 얼굴이 노이즈 속에서 흐릿하게 겹쳐 보이고, 가끔 무서운 얼굴로 번쩍 바뀜 ----------
+   TITLE_FACES: 사진, 잘라낼 부분(0~1), 화면 위치 x·y(0~1), 크기(화면 높이 대비) */
+const TITLE_FACES = [
+  { id:'minjun', img:'minjun.webp', crop:[.33,.19,.72,.47], x:.38, y:.52, h:.95 },
+  { id:'seoho',  img:'seoho.webp',  crop:[.17,.10,.61,.35], x:.62, y:.47, h:1.0 },
+  { id:'boss',   img:'boss.webp',   crop:[.02,.02,.98,.88],  x:.84, y:.50, h:.74, b:.75, a:1.1 },   // b: 밝기, a: 진하기 배율
+];
+const titleCv = $('titleBg'), titleX = titleCv.getContext('2d');
+// 얼굴 사진 → 흑백 + 가장자리를 어둠에 녹인 캔버스
+for(const f of TITLE_FACES){
+  const img = new Image();
+  img.onload = () => {
+    const iw = img.naturalWidth, ih = img.naturalHeight, [a, b, c2, d] = f.crop;
+    const sw = (c2 - a) * iw, sh = (d - b) * ih, W = 420, H = Math.round(W * sh / sw);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    x.drawImage(img, a * iw, b * ih, sw, sh, 0, 0, W, H); x.drawImage(grayCanvas(cv, 1.35, f.b || .85), 0, 0);   // f.b: 얼굴 밝기
+    x.globalCompositeOperation = 'destination-in';
+    x.save(); x.translate(W / 2, H * .5); x.scale(1, H / W);
+    const g = x.createRadialGradient(0, 0, W * .18, 0, 0, W * .5); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(-W, -W, W * 2, W * 2); x.restore();
+    f.cv = cv;
+  };
+  img.src = f.img;
+}
+// 미리 만든 노이즈 타일
+const noiseCv = document.createElement('canvas'); noiseCv.width = noiseCv.height = 160;
+{ const x = noiseCv.getContext('2d'), im = x.createImageData(160, 160);
+  for(let i = 0; i < im.data.length; i += 4){ const v = Math.random() * 255; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; }
+  x.putImageData(im, 0, 0); }
+let titleT = 0, titleLast = 0, twitch = null, twitchNext = 2;
+function drawTitle(now){
+  requestAnimationFrame(drawTitle);
+  if(S.mode !== 'menu') return;
+  if(now - titleLast < 33) return;                       // 30fps 정도면 충분
+  const dt = Math.min(.1, (now - titleLast) / 1000); titleLast = now; titleT += dt;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(titleCv.clientWidth * dpr), H = Math.round(titleCv.clientHeight * dpr);
+  if(!W || !H) return;
+  if(titleCv.width !== W || titleCv.height !== H){ titleCv.width = W; titleCv.height = H; }
+  const x = titleX;
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  // 가끔 한 명이 무서운 얼굴로 번쩍 (점프스케어용으로 가공된 얼굴을 흑백으로)
+  twitchNext -= dt;
+  if(!twitch && twitchNext <= 0){ twitch = { i:Math.floor(Math.random() * TITLE_FACES.length), t:.12 + Math.random() * .25 }; twitchNext = 2.5 + Math.random() * 4; }
+  if(twitch){ twitch.t -= dt; if(twitch.t <= 0) twitch = null; }
+  TITLE_FACES.forEach((f, i) => {
+    if(!f.cv) return;
+    const scary = twitch && twitch.i === i && SCARE[f.id] && SCARE[f.id].ready;
+    if(scary && !f.scaryCv) f.scaryCv = grayCanvas(SCARE[f.id].cv, 1.5, 1.1);
+    const src = scary ? f.scaryCv : f.cv;
+    const fh = f.h * H, fw = fh * src.width / src.height;
+    const jx = (Math.random() < .08 ? (Math.random() - .5) * W * .02 : 0) + Math.sin(titleT * .4 + i * 2) * W * .004;
+    const jy = Math.sin(titleT * .3 + i) * H * .006;
+    x.globalAlpha = Math.min(1, (scary ? .6 : .4 + Math.sin(titleT * 1.7 + i * 1.9) * .07) * (f.a || 1) * (Math.random() < .04 ? .4 : 1));
+    x.drawImage(src, f.x * W - fw / 2 + jx, f.y * H - fh / 2 + jy, fw, fh);
+  });
+  x.globalAlpha = 1;
+  // 가로로 찢어지는 글리치 (가끔)
+  if(Math.random() < .12) for(let k = 0; k < 3; k++){ const by = Math.random() * H, bh = 4 + Math.random() * H * .05; x.drawImage(titleCv, 0, by, W, bh, (Math.random() - .5) * W * .05, by, W, bh); }
+  // 노이즈
+  x.globalAlpha = .16 + Math.random() * .06; x.globalCompositeOperation = 'lighter';
+  const ox = Math.random() * 160, oy = Math.random() * 160;
+  x.save(); x.translate(-ox, -oy); x.fillStyle = x.createPattern(noiseCv, 'repeat'); x.fillRect(0, 0, W + 160, H + 160); x.restore();
+  x.globalCompositeOperation = 'source-over';
+  // 위에서 아래로 천천히 내려가는 밝은 줄
+  const band = ((titleT * .18) % 1.3 - .15) * H;
+  x.globalAlpha = .07; x.fillStyle = '#fff'; x.fillRect(0, band, W, H * .05);
+  // 주사선 + 가장자리 어둡게
+  x.globalAlpha = .22; x.fillStyle = '#000'; for(let yy = 0; yy < H; yy += 3 * dpr) x.fillRect(0, yy, W, dpr);
+  x.globalAlpha = 1;
+  const vg = x.createRadialGradient(W * .55, H * .5, H * .3, W * .55, H * .5, W * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.7)');
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+}
+requestAnimationFrame(drawTitle);
 buildMenu();
 
 function bind(id, fn){ $(id).addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); fn(); }); }
@@ -2610,7 +2718,7 @@ let last = performance.now();
 function loop(now){
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   update(dt); syncUI();
-  if(window.__debugRender) window.__debugRender(now / 1000); else render(now / 1000, dt); // (개발용 확대 보기)
+  if(window.__debugRender) window.__debugRender(now / 1000); else if(S.mode !== 'menu') render(now / 1000, dt); else placeButtons('menu'); // 로비(타이틀)에서는 3D를 안 그림 (검은 화면이 덮고 있음)
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
