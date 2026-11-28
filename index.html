@@ -5,7 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="버러지">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>버러지들을 막으세요!</title>
+<script>
+  // 앱 설치: 안드로이드 크롬이 '설치 가능' 신호를 일찍 보낼 수 있어서 미리 받아 둠
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._installEvt = e; window.dispatchEvent(new Event('installready')); });
+  // 오프라인 실행용 (인터넷 없이도 실행되게 파일을 폰에 저장)
+  if('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
+      // 이미 불러온 파일들(three.js 부품, 글꼴 등)도 저장해 달라고 부탁
+      setTimeout(() => {
+        const urls = [...new Set(performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https?:/.test(u) && !u.includes('/sw.js')))];
+        reg.active && reg.active.postMessage({ type:'cache', urls });
+      }, 4000);
+    }).catch(() => {});
+  });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
@@ -180,7 +200,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
 #tip{position:absolute;left:50%;top:15%;width:min(540px,88vw);transform:translateX(-50%) rotate(1.3deg);
   background:linear-gradient(170deg,#ebdd79,var(--note) 60%,#d6c55a);color:var(--ink);
   font:400 clamp(20px,3.9dvh,27px)/1.12 var(--hand);padding:24px 48px 16px 24px;
-  box-shadow:0 14px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .4s}
+  box-shadow:0 14px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .4s;z-index:20}
 #tip::before{content:'';position:absolute;top:-12px;left:50%;width:110px;height:26px;transform:translateX(-50%) rotate(-3deg);background:rgba(212,200,164,.75)}
 #tip.show{opacity:1;pointer-events:auto;cursor:pointer}
 #tip b{font-weight:400;text-decoration:underline var(--marker) 2px;text-underline-offset:3px}
@@ -255,6 +275,7 @@ button:focus-visible{outline:2px dashed var(--hazard);outline-offset:3px}
         <button class="hand" id="btnNew">1일차부터 출근하기</button>
         <button class="hand" id="btnCont">이어서 출근하기</button>
         <div id="nightSel"></div>
+        <button class="hand" id="btnInstall" style="display:none">📲 폰에 앱으로 설치하기</button>
         <button class="hand" id="btnFull">전체화면으로 보기</button>
         <label id="volBox" class="hand">소리 <input type="range" id="vol" min="0" max="100" step="5"> <span id="volTxt">80</span></label>
       </div>
@@ -1678,7 +1699,44 @@ const monLight = new THREE.PointLight(0x40ff90, .6, 4, 2); monLight.position.set
 const flashlight = new THREE.SpotLight(0xfff1d6, 0, 22, .42, .5, 1.4);
 flashlight.castShadow = true; flashlight.shadow.mapSize.set(1024, 1024); flashlight.shadow.camera.near = .2; flashlight.shadow.camera.far = 22; flashlight.shadow.bias = -.0004;
 flashlight.position.set(.18, -.22, 0); officeCam.add(flashlight); scene.add(flashlight.target);
-const FLASH_AIM = { L:[-4.8, 1.1, -.5], R:[4.8, 1.1, -.5], C:[0, 1.1, -4.5], V:[0, 2.95, -4] };
+const FLASH_AIM = { L:[-4.8, 1.1, -.5], R:[4.8, 1.1, -.5], C:[0, 1.1, -4.5], V:[0, 2.95, -3] };
+// 환풍구는 좁은 빛으로 창살만 비춤 (넓으면 아래 큰 문 너머 복도까지 밝아짐)
+const FLASH_ANGLE = { V:.1 }, FLASH_ANGLE_DEF = .42;
+
+/* 환풍구 속 얼굴: 환풍구로 오는 캐릭터는 몸 대신 얼굴만 창살 뒤에 크게 보임.
+   사진에서 scare.crop 부분(얼굴)만 잘라 가장자리를 어둠에 녹임. 손전등을 비출 때만 보임 */
+const VENT_FACE = {};
+for(const def of CHARS) if(def.vent && def.scare && def.scare.crop){
+  const mat = new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, alphaTest:.04 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); mesh.visible = false; scene.add(mesh);
+  const pupilM = new THREE.MeshBasicMaterial({ color:0xff2a1a, transparent:true, opacity:0 });
+  for(const [u, v] of def.scare.eyes){ const e = new THREE.Mesh(new THREE.CircleGeometry(.016, 14), pupilM); e.position.set(u - .5, .5 - v, .002); mesh.add(e); }
+  VENT_FACE[def.id] = { mesh, mat, pupilM, asp:1 };
+  const img = new Image();
+  img.onload = () => {
+    const cr = def.scare.crop, iw = img.naturalWidth, ih = img.naturalHeight;
+    const sx = cr[0] * iw, sy = cr[1] * ih, sw = (cr[2] - cr[0]) * iw, sh = (cr[3] - cr[1]) * ih;
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * sh / sw);
+    const x = c.getContext('2d'), w = c.width, h = c.height;
+    x.filter = 'contrast(1.35) saturate(.6) brightness(.85)'; x.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); x.filter = 'none';
+    // 눈구멍을 어둡게
+    for(const [u, v] of def.scare.eyes){
+      const g = x.createRadialGradient(u * w, v * h, 0, u * w, v * h, w * .07);
+      g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    }
+    // 가장자리를 타원형으로 녹여서 배경(길거리)이 안 보이게
+    x.globalCompositeOperation = 'destination-in';
+    x.save(); x.translate(w * .5, h * .52); x.scale(1, h / w * 1.12);
+    const m = x.createRadialGradient(0, 0, w * .2, 0, 0, w * .47);
+    m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = m; x.fillRect(-w, -w, w * 2, w * 2); x.restore();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    mat.map = t; mat.needsUpdate = true; VENT_FACE[def.id].asp = h / w;
+  };
+  img.src = def.photo;
+}
+// 단계별 위치(깊이)와 크기: 2단계 멀리 작게 → 4단계 창살에 얼굴을 바짝 붙임
+// (의자에서 올려다보는 각도라 너무 깊으면 덕트 바닥에 가려짐 → 창살 가까이에서 크기로 거리감)
+const VENT_FACE_STAGE = { 2:{ z:-3.75, y:3.05, s:.42 }, 3:{ z:-3.4, y:3.0, s:.68 }, 4:{ z:-3.12, y:2.95, s:1.05 } };
 // 버튼 위치 (3D 좌표) — 문 옆 유압 게이지 아래 / 환풍구 왼쪽
 const WB_ANCHOR = { L:[-3.42, .66, -1.85], R:[3.42, .66, -1.85], C:[1.9, .66, -2.92], V:[-.95, 2.95, -2.95], X:[.25, 1.0, -.42] };
 /* 카메라 신호: 오래 보거나 자주 넘기면 떨어짐 → 0이면 신호 없음 → 책상의 초기화 장치로 재부팅 */
@@ -1865,7 +1923,7 @@ function jumpscare(c){
   $('tip').classList.remove('show');
   S.mode = 'jump'; S.jumpChar = c; S.jumpT = 0; S.camUp = false; S.camAnim = 0; S.flash = false; stopAmb(); sfx.scream();
   const sc = c.def.scare && SCARE[c.def.id];
-  if(sc && sc.ready){ sfx.boom(); sc.hit = false; }
+  if(sc && sc.ready){ sfx.boom(); sc.hit = false; sc.fromVent = c.pos === 'V'; }   // 환풍구에서 덮치면 몸 없이 바로 얼굴
   if(c.pos === 'V') sfx.vent(1.6); // 환풍구에서 떨어짐: 쾅 덜컹
   if(navigator.vibrate) try{ navigator.vibrate(sc ? [200, 60, 900, 80, 400] : [300, 100, 500]); }catch(e){}
 }
@@ -1914,7 +1972,7 @@ for(const def of CHARS) if(def.scare){
 function drawScare(sc, t){
   const W = scareCv.clientWidth, H = scareCv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
   if(scareCv.width !== Math.round(W * dpr)){ scareCv.width = Math.round(W * dpr); scareCv.height = Math.round(H * dpr); }
-  const x = scareX, cw = scareCv.width, ch = scareCv.height, T = sc.def.time, HIT = .42;
+  const x = scareX, cw = scareCv.width, ch = scareCv.height, T = sc.def.time, HIT = sc.fromVent ? .05 : .42;
   x.setTransform(1, 0, 0, 1, 0, 0);
   if(t < HIT){ x.clearRect(0, 0, cw, ch); return; }               // 처음엔 몸이 달려듦 (3D)
   if(!sc.hit){ sc.hit = true; sfx.faceHit(); }
@@ -2083,17 +2141,26 @@ function faceCamAngle(x, z, node){
 }
 function layoutChars(camPos, dt){
   const counts = {};
+  for(const k in VENT_FACE) VENT_FACE[k].mesh.visible = false;
   for(const c of S.chars){
     const m = MODELS[c.def.id];
     if(S.mode === 'jump' && S.jumpChar && S.jumpChar.def.id === c.def.id) continue;
     const i = counts[c.pos] = (counts[c.pos] || 0); counts[c.pos]++;
     const sl = SLOT3D[c.pos];
-    if(c.pos === 'V'){ // 환풍구 안: 엎드려 기어옴 (2단계부터 보임)
-      if(S.mode === 'play' && c.vStage >= 2 && S.attacker !== c){
-        m.root.visible = true; m.root.scale.setScalar(.42); m.root.rotation.set(Math.PI / 2, 0, 0);
-        m.root.position.set(0, 2.95, c.vStage === 2 ? -7.6 : c.vStage === 3 ? -5.6 : -3.95);
-        m.body.rotation.z = Math.sin(performance.now() / 260) * .04;
-      } else m.root.visible = false;
+    if(c.pos === 'V'){ // 환풍구 안: 몸은 숨기고 얼굴만 창살 뒤에 (2단계부터 보임)
+      m.root.visible = false;
+      const vf = VENT_FACE[c.def.id];
+      if(vf && S.mode === 'play' && c.vStage >= 2 && S.attacker !== c){
+        const st = VENT_FACE_STAGE[Math.min(c.vStage, 4)], tt = performance.now() / 1000;
+        const lit = S.flash === 'V' && !S.camUp;
+        const shake = c.vStage >= 4 ? .012 : .004;
+        vf.mesh.visible = true;
+        vf.mesh.position.set(Math.sin(tt * 1.3) * .03 + (Math.random() - .5) * shake, st.y + Math.sin(tt * .9) * .02 + (Math.random() - .5) * shake, st.z);
+        vf.mesh.scale.set(st.s, st.s * vf.asp, 1);
+        vf.mesh.lookAt(camPos); vf.mesh.rotateZ(-.18 + Math.sin(tt * .7) * .05);   // 고개를 살짝 꺾음
+        vf.mat.color.setScalar(lit ? .95 : 0);
+        vf.pupilM.opacity = lit ? .55 + Math.random() * .45 : 0;
+      }
       continue;
     }
     if(!sl || S.attacker === c || S.mode === 'menu'){ m.root.visible = false; continue; }
@@ -2210,7 +2277,7 @@ function render(t, dt){
 
   officeLamp.intensity = 16 * flickVal; officeFillL.intensity = officeFillR.intensity = 2.2 * flickVal; M.bulb.emissiveIntensity = 4 * flickVal;
   flashlight.intensity = (S.flash && mode === 'office') ? 110 : 0;
-  if(S.flash){ const a = FLASH_AIM[S.flash]; flashlight.target.position.set(a[0], a[1], a[2]); }
+  if(S.flash){ const a = FLASH_AIM[S.flash]; flashlight.target.position.set(a[0], a[1], a[2]); flashlight.angle = FLASH_ANGLE[S.flash] || FLASH_ANGLE_DEF; }
   camLight.intensity = 0; setLight.intensity = 0; jumpLight.intensity = 0;
   // 경비실 시점: 문 밖은 완전한 어둠 (손전등을 켜야만 보임)
   const officeView = mode === 'office' || mode === 'jump';
@@ -2235,8 +2302,11 @@ function render(t, dt){
   cam.getWorldPosition(_cp);
   if(mode === 'menu') menuLayout(t);
   else if(S.mode !== 'over') layoutChars(_cp, dt);
-  if(mode === 'jump' && S.jumpChar){ poseJump(MODELS[S.jumpChar.def.id], S.jumpT); }
   const scNow = mode === 'jump' && S.jumpChar && S.jumpChar.def.scare && SCARE[S.jumpChar.def.id];
+  if(mode === 'jump' && S.jumpChar){
+    if(scNow && scNow.ready && scNow.fromVent) MODELS[S.jumpChar.def.id].root.visible = false;
+    else poseJump(MODELS[S.jumpChar.def.id], S.jumpT);
+  }
   if(scNow && scNow.ready){ scareCv.style.display = 'block'; drawScare(scNow, S.jumpT); }
   else if(scareCv.style.display !== 'none') scareCv.style.display = 'none';
 
@@ -2420,6 +2490,22 @@ $('btnCont').addEventListener('click', () => startNight(unlocked));
 $('btnFull').addEventListener('click', async () => {
   try{ await document.documentElement.requestFullscreen(); }catch(e){}
   try{ await screen.orientation.lock('landscape'); }catch(e){}
+});
+/* 폰에 앱으로 설치 — 안드로이드: 설치 창 띄움 / 아이폰: 홈 화면에 추가하는 방법 안내 / 이미 앱으로 실행 중이면 버튼 숨김 */
+const isApp = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function updateInstallBtn(){ $('btnInstall').style.display = !isApp && (window._installEvt || isIOS) ? '' : 'none'; }
+if(isApp) $('btnFull').style.display = 'none';   // 앱으로 실행하면 처음부터 전체화면
+addEventListener('installready', updateInstallBtn);
+addEventListener('appinstalled', () => { window._installEvt = null; updateInstallBtn(); });
+updateInstallBtn();
+$('btnInstall').addEventListener('click', async () => {
+  if(window._installEvt){
+    const ev = window._installEvt; ev.prompt();
+    try{ const r = await ev.userChoice; if(r.outcome === 'accepted'){ window._installEvt = null; updateInstallBtn(); } }catch(e){}
+  } else if(isIOS){
+    showTip('아이폰은 사파리에서 아래쪽 <b>공유 버튼(□↑)</b>을 누르고<br><b>[홈 화면에 추가]</b>를 누르면 앱처럼 설치돼요.', 9000);
+  }
 });
 $('btnNext').addEventListener('click', () => {
   if(S.mode === 'over') startNight(S.night);
