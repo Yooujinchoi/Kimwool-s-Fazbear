@@ -357,7 +357,7 @@ const HYD = {
   C:{drain:6.5, refill:5.5, unlock:30},  // 가운데 문: 예전엔 drain 10 이라 너무 빨리 닳았음
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v2.6', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v2.8', GAME_DATE = '2026.11.29';
 /* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
 const RED_EYES = false;
 const USE_SOUND_FILES = false;
@@ -408,7 +408,7 @@ const CHARS = [
    photoCut:[[.448,.264],[.514,.238],[.59,.254],[.63,.30],[.629,.343],[.60,.371],[.586,.40],[.59,.414],[.667,.436],[.752,.471],[.805,.55],[.829,.607],[.819,.629],[.80,.714],[.743,.80],[.724,.857],[.667,.879],[.705,.95],[.743,1],[.233,1],[.257,.943],[.286,.857],[.238,.793],[.21,.714],[.20,.629],[.186,.607],[.21,.55],[.295,.457],[.381,.429],[.438,.411],[.452,.386],[.419,.357],[.414,.307]],
    scare:{ img:'minjun.webp', crop:[.381,.214,.667,.457], eyes:[[.323,.524],[.61,.518]], mouth:[.467,.744], eyeR:.1, mouthR:.16, focus:.55, time:2.7 },
    color:'#1a1c20', accent:'#8a917f', eye:'#ff2a2a', start:'c1',
-   slot:{ C:[0, 0, -4.1, 0] } /* 큰 문 앞: 문을 꽉 채우게 가까이 */,
+   slot:{ C:[0, 0, -5.0, 0] } /* 큰 문 앞: 문을 채우면서도 닫힌 문 창문으로 얼굴이 보이는 거리 */,
    next:{c1:['c2'], c2:['c5'], c5:['C']}, ai:[2,4,7,10,13], interval:5, patience:6},
   /* 승현: 백스테이지(CAM11) → 무대 앞 홀 → 왼쪽 복도(7) 또는 오른쪽 복도(8) 중 아무 곳 → 그쪽 문 앞 → 침입
      문을 닫아두면 포기하고 백스테이지로 돌아감 */
@@ -1605,14 +1605,33 @@ plane(7, 5.5, texMat(T.ceil, 7 / 3, 5.5 / 3), 0, OFFICE_H, -.25, scene, { rx:Mat
 
 // 문틀 + 셔터
 const SHUT = {};
+/* 창문 달린 셔터: 가운데 위쪽에 가로로 긴 창문 (DOOR_WIN: 너비 비율, 높이(m), 가운데에서 위로(m))
+   창문 너머는 어두워서, 문을 닫아도 손전등을 비춰야만 문 앞에 누가 있는지 보임 */
+const CHAR_SCALE = 1.1;   // 방·복도·문 앞에 서 있는 캐릭터 크기 (예전 0.9) — 클수록 잘 보임
+const DOOR_WIN = { w:.8, h:.6, y:.55 };   // 창문: 너비 비율, 높이(m), 셔터 가운데에서 위로(m) — 캐릭터 얼굴 높이에 맞춤
+const glassM = new THREE.MeshStandardMaterial({ color:0x1c262c, metalness:.3, roughness:.15, transparent:true, opacity:.22, side:THREE.DoubleSide, depthWrite:false });
+function windowShutter(W, H){
+  const T = .06, ww = W * DOOR_WIN.w, wh = DOOR_WIN.h, wy = DOOR_WIN.y;
+  const s = new THREE.Shape(); s.moveTo(-W / 2, -H / 2); s.lineTo(W / 2, -H / 2); s.lineTo(W / 2, H / 2); s.lineTo(-W / 2, H / 2); s.closePath();
+  const hole = new THREE.Path(); hole.moveTo(-ww / 2, wy - wh / 2); hole.lineTo(-ww / 2, wy + wh / 2); hole.lineTo(ww / 2, wy + wh / 2); hole.lineTo(ww / 2, wy - wh / 2); hole.closePath(); s.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(s, { depth:T, bevelEnabled:false }); geo.translate(0, 0, -T / 2);
+  const map = T_shutterMap(W, H);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, metalness:.6, roughness:.45 })); mesh.castShadow = true; mesh.receiveShadow = true;
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), glassM); glass.position.y = wy; mesh.add(glass);   // 빛이 통과하도록 그림자 없음
+  for(const yy of [wy - wh / 2, wy + wh / 2]) box(ww + .06, .035, T + .02, M.darkMetal, 0, yy, 0, mesh);         // 창틀 위아래
+  for(const xx of [-ww / 2, ww / 2]) box(.035, wh, T + .02, M.darkMetal, xx, wy, 0, mesh);                       // 창틀 양옆
+  return mesh;
+}
+// 셔터 무늬를 크기에 맞게 (모양 좌표가 m 단위라서 1m 기준으로 반복)
+function T_shutterMap(W, H){ const m = T.shutter.clone(); m.wrapS = m.wrapT = THREE.RepeatWrapping; m.repeat.set(1 / W, 1 / H); m.offset.set(.5, .5); m.needsUpdate = true; return m; }
 function doorFrame(side){
   if(side === 'C'){
     box(.14, 2.5, .3, M.hazard, -1.37, 1.25, -3, scene); box(.14, 2.5, .3, M.hazard, 1.37, 1.25, -3, scene); box(2.88, .14, .3, M.darkMetal, 0, 2.47, -3, scene);
-    SHUT.C = box(2.6, 2.42, .06, M.shutter, 0, 1.2, -3.12, scene);
+    const sh = windowShutter(2.6, 2.42); sh.position.set(0, 1.2, -3.12); scene.add(sh); SHUT.C = sh;
   } else {
     const sx = side === 'L' ? -3.5 : 3.5;
     box(.3, 2.5, .14, M.hazard, sx, 1.25, .37, scene); box(.3, 2.5, .14, M.hazard, sx, 1.25, -1.37, scene); box(.3, .14, 1.88, M.darkMetal, sx, 2.47, -.5, scene);
-    SHUT[side] = box(.06, 2.42, 1.6, M.shutter, sx + (side === 'L' ? -.12 : .12), 1.2, -.5, scene);
+    const sh = windowShutter(1.6, 2.42); sh.position.set(sx + (side === 'L' ? -.12 : .12), 1.2, -.5); sh.rotation.y = Math.PI / 2; scene.add(sh); SHUT[side] = sh;
   }
 }
 doorFrame('L'); doorFrame('R'); doorFrame('C');
@@ -1878,7 +1897,7 @@ const SLOT3D = {
   c11:[W_('c11', -1.4, 0, -1.6), W_('c11', .4, 0, -1.2), W_('c11', -3, 0, -.4)],   // 백스테이지: 나중에 추가할 캐릭터들이 설 자리
   c7:[[-5.6, 0, -11], [-6.4, 0, -14]],
   c8:[[5.6, 0, -11], [6.4, 0, -14]],
-  L:[[-5.7, 0, -.1, Math.PI / 2], [-6.6, 0, -.8, Math.PI / 2]],    // 두 번째 자리도 문틈(z -1.3~0.3) 안에 보이게
+  L:[[-5.7, 0, -.9, Math.PI / 2], [-6.6, 0, -.8, Math.PI / 2]],    // 문 창문 너머로 보이는 위치 / 두 번째 자리도 문틈(z -1.3~0.3) 안에
   R:[[5.7, 0, -1.0, -Math.PI / 2], [6.6, 0, -.2, -Math.PI / 2]],
 };
 
@@ -2107,7 +2126,8 @@ function setFlash(target){
   S.flash = target; if(target) sfx.flash();
   // 문 앞에 누가 있으면: 녹음한 소리 (파일을 못 불러오면 예전 효과음)
   if(target && target !== 'V'){
-    const c = S.chars.find(c => c.pos === target && !S.door[target]) || (S.box.pos === target && !S.door[target] ? S.box : null);
+    // 문이 닫혀 있어도 창문 너머로 보임
+    const c = S.chars.find(c => c.pos === target) || (S.box.pos === target ? S.box : null);
     if(c){ c.seen = true; if(!playClip('flashSting', PAN[target] || 0)) sfx.sting(); }
   }
 }
@@ -2384,7 +2404,7 @@ function layoutChars(camPos, dt){
     }
     if(!sl || S.attacker === c || S.mode === 'menu'){ m.root.visible = false; continue; }
     const s = (c.def.slot && c.def.slot[c.pos] && i === 0) ? c.def.slot[c.pos] : sl[Math.min(i, sl.length - 1)];   // slot: 캐릭터별 위치 덮어쓰기
-    m.root.visible = true; m.root.scale.setScalar(.9); m.root.rotation.set(0, 0, 0);
+    m.root.visible = true; m.root.scale.setScalar(CHAR_SCALE); m.root.rotation.set(0, 0, 0);
     m.root.position.set(s[0], s[1], s[2]);
     m.root.rotation.y = s[3] !== undefined ? s[3] : faceCamAngle(s[0], s[2], c.pos);
     m.jaw.rotation.x = 0;
@@ -2416,7 +2436,7 @@ function layoutChars(camPos, dt){
         tilt = ang < .25 ? .22 : 0;          // 노래가 나오는 동안엔 옆으로 축 기울어 있음
       } else if(pos === 'L') p = S.chars.some(c => c.pos === 'L') ? [-6.6, 0, -.7] : [-5.55, 0, -.85];   // 문 한가운데 (다른 캐릭터가 있으면 그 뒤에)
       else p = SLOT3D[pos][S.chars.some(c => c.pos === pos) ? Math.min(1, SLOT3D[pos].length - 1) : 0];
-      b.root.visible = true; b.root.scale.setScalar(.9);
+      b.root.visible = true; b.root.scale.setScalar(CHAR_SCALE);
       b.root.position.set(p[0], 0, p[2]);
       b.root.rotation.set(0, Math.atan2(camPos.x - p[0], camPos.z - p[2]), 0);
       b.body.rotation.z = tilt + (ang > .5 ? Math.sin(performance.now() / 90) * .015 : 0);
