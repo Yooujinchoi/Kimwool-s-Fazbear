@@ -357,7 +357,7 @@ const HYD = {
   C:{drain:6.5, refill:5.5, unlock:30},  // 가운데 문: 예전엔 drain 10 이라 너무 빨리 닳았음
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v1.8', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v2.2', GAME_DATE = '2026.11.29';
 /* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
 const RED_EYES = false;
 const USE_SOUND_FILES = false;
@@ -910,6 +910,7 @@ const M = {
   plastic: new THREE.MeshStandardMaterial({ color:0x333333, roughness:.6 }),
   white: new THREE.MeshStandardMaterial({ color:0xd8d4c8, roughness:.6 }),
   hazard: new THREE.MeshStandardMaterial({ map:T.hazard, roughness:.6, metalness:.3 }),
+  hazardGlow: new THREE.MeshBasicMaterial({ map:T.hazard, color:0x6a6a6a }),   // 어두운 곳에서도 희미하게 보이는 통로 문틀
   shutter: new THREE.MeshStandardMaterial({ map:T.shutter, metalness:.6, roughness:.45 }),
   tubeOn: new THREE.MeshStandardMaterial({ color:0x000000, emissive:0xdfffee, emissiveIntensity:2.2 }),
   bulb: new THREE.MeshStandardMaterial({ color:0x000000, emissive:0xffd9a0, emissiveIntensity:4 }),
@@ -930,14 +931,28 @@ function poster(tex, x, y, z, ry, p = scene, s = 1){
   const m = plane(.62 * s, .82 * s, new THREE.MeshStandardMaterial({ map:tex, roughness:.9 }), x, y, z, p, { ry });
   m.rotation.z = (Math.random() - .5) * .08; return m;
 }
-function roomShell(g, w, h, d, wallTex = T.wall, floorTex = T.floor){
+/* backDoor: {w, h} 뒤쪽(+z) 벽 가운데에 뚫는 통로
+   sideDoor: {z, w, h} 양옆 벽(±x)에 뚫는 통로 (z = 방 가운데 기준 위치) */
+function roomShell(g, w, h, d, wallTex = T.wall, floorTex = T.floor, backDoor = null, sideDoor = null){
   plane(w, d, texMat(floorTex, w / 4, d / 4, { roughness:.55 }), 0, 0, 0, g, { rx:-Math.PI / 2 });
   plane(w, d, texMat(T.ceil, w / 3, d / 3), 0, h, 0, g, { rx:Math.PI / 2 });
   const wm = (len) => texMat(wallTex, len / 3, h / 3.6);
+  const holeWall = (len, door, x, z, ry) => {
+    const m = new THREE.Mesh(wallGeo(len, h, door), new THREE.MeshStandardMaterial({ map:rep(wallTex, 1 / 3, 1 / 3.6), roughness:.85, side:THREE.DoubleSide }));
+    m.position.set(x, 0, z); m.rotation.y = ry; m.receiveShadow = true; g.add(m);
+  };
   plane(w, h, wm(w), 0, h / 2, -d / 2, g);
-  plane(w, h, wm(w), 0, h / 2, d / 2, g, { ry:Math.PI });
-  plane(d, h, wm(d), -w / 2, h / 2, 0, g, { ry:Math.PI / 2 });
-  plane(d, h, wm(d), w / 2, h / 2, 0, g, { ry:-Math.PI / 2 });
+  if(backDoor){ const ds = (backDoor.doors || [{ x:0, w:backDoor.w, h:backDoor.h }]).map(o => [w / 2 - o.x - o.w / 2, w / 2 - o.x + o.w / 2, o.h]); holeWall(w, ds, w / 2, d / 2, Math.PI); }   // doors: [{x(가운데 기준), w, h}, ...]
+  else plane(w, h, wm(w), 0, h / 2, d / 2, g, { ry:Math.PI });
+  if(sideDoor){
+    // 왼쪽(-x) 벽: 모양의 x 가 +d/2 → -d/2 방향 / 오른쪽(+x) 벽: -d/2 → +d/2 방향
+    const a = d / 2 - sideDoor.z, b = sideDoor.z + d / 2, hw = sideDoor.w / 2;
+    holeWall(d, [a - hw, a + hw, sideDoor.h], -w / 2, d / 2, Math.PI / 2);
+    holeWall(d, [b - hw, b + hw, sideDoor.h], w / 2, -d / 2, -Math.PI / 2);
+  } else {
+    plane(d, h, wm(d), -w / 2, h / 2, 0, g, { ry:Math.PI / 2 });
+    plane(d, h, wm(d), w / 2, h / 2, 0, g, { ry:-Math.PI / 2 });
+  }
 }
 function tubeLight(g, x, y, z, ry = 0){ const l = new THREE.Group(); l.position.set(x, y, z); l.rotation.y = ry; g.add(l); box(1.3, .06, .22, M.darkMetal, 0, 0, 0, l); const t = cyl(.035, .035, 1.2, M.tubeOn, 0, -.05, 0, l, { rz:Math.PI / 2, cast:false }); return t; }
 function cable(g, a, b, sag = .3){
@@ -1518,7 +1533,7 @@ function loadFaceTexture(url, mat){
 const OFFICE_H = 3.6;
 function wallGeo(len, h, door, hole){
   const s = new THREE.Shape(); s.moveTo(0, 0);
-  if(door){ s.lineTo(door[0], 0); s.lineTo(door[0], door[2]); s.lineTo(door[1], door[2]); s.lineTo(door[1], 0); }
+  if(door){ for(const dd of (Array.isArray(door[0]) ? door : [door]).slice().sort((a, b) => a[0] - b[0])){ s.lineTo(dd[0], 0); s.lineTo(dd[0], dd[2]); s.lineTo(dd[1], dd[2]); s.lineTo(dd[1], 0); } }   // door: [시작, 끝, 높이] 또는 여러 개 배열
   s.lineTo(len, 0); s.lineTo(len, h); s.lineTo(0, h); s.closePath();
   if(hole){ const p = new THREE.Path(); p.moveTo(hole[0], hole[1]); p.lineTo(hole[2], hole[1]); p.lineTo(hole[2], hole[3]); p.lineTo(hole[0], hole[3]); p.closePath(); s.holes.push(p); }
   return new THREE.ShapeGeometry(s);
@@ -1673,16 +1688,19 @@ function spareHead(g, x, y, z, col, ry = 0){
 }
 
 // CAM1 무대 + CAM2 무대 앞 홀 (한 공간)
+const HALL_W = 28, HALL_SIDE_X = 12.4;   // 홀 너비(예전 18) / 맞은편 벽 양쪽 끝 입구 위치: 벽 모서리에 붙음 (가운데에서 떨어진 거리)
+const HALL_PILLAR_X = 4.8, HALL_PILLAR_Z = 8.2;   // 홀 기둥 2개: 홀 바닥 중간, CAM2 화면 양옆에 서 있음
 {
   const g = setGroup('c1');
-  const shellG = new THREE.Group(); shellG.position.z = 5; g.add(shellG); roomShell(shellG, 18, 6, 22);
+  const shellG = new THREE.Group(); shellG.position.z = 5; g.add(shellG); roomShell(shellG, HALL_W, 6, 22, T.wall, T.floor, { doors:[{ x:0, w:3.2, h:3.4 }, { x:HALL_SIDE_X, w:2.8, h:3.2 }, { x:-HALL_SIDE_X, w:2.8, h:3.2 }] });   // 무대 맞은편 벽: 가운데 = 중앙 통로(CAM5), 양쪽 끝 = 왼쪽·오른쪽 복도
   const pillarM = new THREE.MeshStandardMaterial({ map:rep(T.wall, 1, 1.6), roughness:.8 });
-  for(const s of [-1, 1]){ cyl(.45, .45, 6, pillarM, s * 4.5, 3, 8, g, {}, 24); cyl(.6, .6, .3, M.darkMetal, s * 4.5, .15, 8, g, {}, 24); }
-  partyTable(g, -2.5, 6.5); partyTable(g, 2, 10.5); partyTable(g, -6.5, 12); partyTable(g, 6.5, 13);
+  // 홀 기둥 2개: 홀 가운데쯤 양옆 (CAM2에서 화면 왼쪽·오른쪽에 크게 보임)
+  for(const s of [-1, 1]){ cyl(.45, .45, 6, pillarM, s * HALL_PILLAR_X, 3, HALL_PILLAR_Z, g, {}, 24); cyl(.6, .6, .3, M.darkMetal, s * HALL_PILLAR_X, .15, HALL_PILLAR_Z, g, {}, 24); }
+  partyTable(g, -2.5, 6.5); partyTable(g, 2, 10.5); partyTable(g, -8.5, 11); partyTable(g, 9, 12.5); partyTable(g, -11, 5); partyTable(g, 11.5, 6);
   chair(g, -3.4, 6.9, 1); chair(g, -1.7, 5.9, -.6); chair(g, 2.9, 10.9, -1.2); chair(g, 1.2, 9.9, .7);
-  for(let i = 0; i < 5; i++) balloon(g, -8 + Math.random() * 2, 2 + Math.random(), 3 + i * 2.5, [0xa02020, 0x2040a0, 0xc0a020][i % 3]);
-  poster(T.pKids, -8.95, 2, 6, Math.PI / 2, g); poster(T.pRules, -8.95, 2, 10, Math.PI / 2, g); poster(T.pSmile, 8.95, 2, 7, -Math.PI / 2, g);
-  tubeLight(g, 0, 5.95, 6); tubeLight(g, 0, 5.95, 11);
+  for(let i = 0; i < 5; i++) balloon(g, -13 + Math.random() * 2, 2 + Math.random(), 3 + i * 2.5, [0xa02020, 0x2040a0, 0xc0a020][i % 3]);
+  poster(T.pKids, -HALL_W / 2 + .05, 2, 7, Math.PI / 2, g); poster(T.pRules, -HALL_W / 2 + .05, 2, 11, Math.PI / 2, g); poster(T.pSmile, HALL_W / 2 - .05, 2, 8, -Math.PI / 2, g);
+  tubeLight(g, 0, 5.95, 6); tubeLight(g, 0, 5.95, 11); for(const s of [-1, 1]){ tubeLight(g, s * 8, 5.95, 5); tubeLight(g, s * 8, 5.95, 12); }
   box(12, .6, 3.8, M.wood, 0, .3, -4.1, g); box(12, .12, .1, M.hazard, 0, .55, -2.2, g);
   const cg = new THREE.PlaneGeometry(12, 5.2, 120, 1); const pos = cg.attributes.position; for(let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin(pos.getX(i) * 5) * .12); cg.computeVertexNormals();
   add(cg, new THREE.MeshStandardMaterial({ map:rep(T.curtain, 6, 1), roughness:.95, side:THREE.DoubleSide }), 0, 3.2, -5.9, g, { cast:false });
@@ -1693,6 +1711,25 @@ function spareHead(g, x, y, z, col, ry = 0){
   partyTable(g, -3, 2); partyTable(g, 2.5, 2.8);
   chair(g, -3.9, 2.4, 1); chair(g, -2.2, 1.4, -.5); chair(g, 3.4, 3.2, -1.2); chair(g, 1.7, 2.2, .7);
   balloon(g, 6.8, 2.3, 1, 0xc0a020); balloon(g, 7.2, 2.0, 1.6, 0x20a050);
+  // 중앙 통로(CAM5)로 이어지는 입구: 양쪽 기둥 + 문틀 + 안쪽으로 어둡게 사라지는 짧은 통로
+  for(const s of [-1, 1]) box(.16, 3.4, .36, M.hazardGlow, s * 1.68, 1.7, 15.96, g);   // 가운데 통로 문틀
+  box(3.52, .2, .36, M.darkMetal, 0, 3.5, 15.96, g);
+  plane(2.4, .5, new THREE.MeshBasicMaterial({ map:bannerTex("STAFF ONLY", "#1b1b1e", "#9fe0b0"), color:0xffffff }), 0, 4.05, 15.97, g, { ry:Math.PI });
+  plane(3.2, 7, texMat(T.floor, .8, 1.75, { roughness:.55 }), 0, .005, 19.5, g, { rx:-Math.PI / 2 });
+  plane(3.2, 7, texMat(T.ceil, 1, 2.3), 0, 3.4, 19.5, g, { rx:Math.PI / 2 });
+  plane(7, 3.4, texMat(T.wall, 7 / 3, 1), -1.6, 1.7, 19.5, g, { ry:Math.PI / 2 }); plane(7, 3.4, texMat(T.wall, 7 / 3, 1), 1.6, 1.7, 19.5, g, { ry:-Math.PI / 2 });
+  plane(3.2, 3.4, new THREE.MeshBasicMaterial({ color:0x000000 }), 0, 1.7, 23, g, { ry:Math.PI });
+  // 같은 벽(무대 맞은편)의 양쪽 끝 입구: 지도처럼 아래쪽 왼쪽 복도(CAM7)·오른쪽 복도(CAM8)로 이어짐 (화면 왼쪽 = +x)
+  for(const s of [-1, 1]){
+    const x = s * HALL_SIDE_X;
+    plane(2.8, 5, texMat(T.floor, .7, 1.25, { roughness:.55 }), x, .005, 18.5, g, { rx:-Math.PI / 2 });
+    plane(2.8, 5, texMat(T.ceil, 1, 1.6), x, 3.2, 18.5, g, { rx:Math.PI / 2 });
+    plane(5, 3.2, texMat(T.wall, 5 / 3, 1), x - 1.4, 1.6, 18.5, g, { ry:Math.PI / 2 }); plane(5, 3.2, texMat(T.wall, 5 / 3, 1), x + 1.4, 1.6, 18.5, g, { ry:-Math.PI / 2 });
+    plane(2.8, 3.2, new THREE.MeshBasicMaterial({ color:0x000000 }), x, 1.6, 21, g, { ry:Math.PI });
+    box(3.12, .2, .36, M.darkMetal, x, 3.3, 15.96, g);
+    for(const t of [-1, 1]) box(.16, 3.2, .36, M.hazardGlow, x + t * 1.48, 1.6, 15.96, g);
+    plane(1.6, .45, new THREE.MeshBasicMaterial({ map:bannerTex("EXIT", "#1b1b1e", "#9fe0b0"), color:0xffffff })   /* 어둠 속에서도 희미하게 빛나는 표지판 */, x, 3.85, 15.97, g, { ry:Math.PI });
+  }
 }
 // CAM3 화장실
 {
@@ -1742,7 +1779,7 @@ const W_ = (id, x, y, z) => SET[id] ? [SET[id][0] + x, y, SET[id][1] + z] : [x, 
 const CAMVIEW = {
   c1:{ pos:W_('c1', 4.2, 3.6, 1.6), tgt:W_('c1', -.6, 1.7, -4.4), lamp:{ p:W_('c1', 0, 4.5, -1.5), c:0xffd9a0, i:45 } },
   menu:{ pos:W_('c1', 1.2, 1.9, -.6), tgt:W_('c1', -.3, 2.1, -4.5), lamp:{ p:W_('c1', 0, 4.5, -1.5), c:0xffb070, i:30 } },
-  c2:{ pos:W_('c1', -7.8, 4.4, -1.6), tgt:W_('c1', 1.5, .8, 9.5), lamp:{ p:W_('c1', 0, 5, 8), c:0xffd2a0, i:30 } },
+  c2:{ pos:W_('c1', 0, 4.5, -1.4), tgt:W_('c1', 0, 1.3, 16), lamp:{ p:W_('c1', 0, 5.4, 12.5), c:0xffd2a0, i:60 } },   // 무대 앞 가운데에서 홀 끝(중앙 통로 입구)을 정면으로 봄
   c3:{ pos:W_('c3', 3.6, 3.3, 3.1), tgt:W_('c3', -1, 1.1, -1.4), lamp:{ p:W_('c3', 0, 3.4, 0), c:0xd8ffef, i:18, flick:true } },
   c4:{ pos:W_('c4', 5.6, 3.7, 4.6), tgt:W_('c4', -1, 1, -1.6), lamp:{ p:W_('c4', 0, 3.8, 0), c:0xffc890, i:28 } },
   c5:{ pos:[1.7, 3.2, -23.2], tgt:[0, 1.1, -4], lamp:{ p:[0, 3.3, -12], c:0xd8ffef, i:14 } },
@@ -1756,10 +1793,10 @@ const NODE_CAM = { c1:'c1', c2:'c2', c3:'c3', c4:'c4', c5:'c5', c6:'c6', c7:'c7'
 // [x, y, z, 회전] — 회전 없으면 해당 카메라를 바라봄
 const SLOT3D = {
   c1:[W_('c1', 0, .6, -4.6).concat(0), W_('c1', -3, .6, -4.3).concat(0), W_('c1', 3, .6, -4.3).concat(0)], // 첫 캐릭터는 무대 가운데
-  c2:[W_('c1', -.5, 0, 7.5), W_('c1', 2.5, 0, 6.5)],
+  c2:[W_('c1', -3.7, 0, 5.0), W_('c1', 2.6, 0, 7), W_('c1', 0, 0, 11)],   // 무대 앞 홀: 3자리를 넓게 (민준은 사진이 옆으로 넓어서 붙으면 겹침)
   c3:[W_('c3', -.6, 0, -.8), W_('c3', -2.2, 0, .6)],
   c4:[W_('c4', -.4, 0, -2.6), W_('c4', 2.6, 0, .4)],
-  c5:[[-.6, 0, -13], [.8, 0, -16]],
+  c5:[[-1.1, 0, -12.5], [1.1, 0, -16.5]],
   C:[[0, 0, -5.6, 0], [.9, 0, -6.4, 0]],
   c6:[W_('c6', .3, 0, -1.2), W_('c6', -2, 0, .2)],
   c7:[[-5.6, 0, -11], [-6.4, 0, -14]],
@@ -2299,7 +2336,7 @@ function layoutChars(camPos, dt){
         const q = Math.min(1, ang / .55);
         p = W_('c6', -2.3 + q * 2.0, 0, -2.2 + q * 2.0);
         tilt = ang < .25 ? .22 : 0;          // 노래가 나오는 동안엔 옆으로 축 기울어 있음
-      } else if(pos === 'L') p = [-5.55, 0, -.85];   // 문 한가운데 (다른 캐릭터가 있으면 그 뒤에 보임)
+      } else if(pos === 'L') p = S.chars.some(c => c.pos === 'L') ? [-6.6, 0, -.7] : [-5.55, 0, -.85];   // 문 한가운데 (다른 캐릭터가 있으면 그 뒤에)
       else p = SLOT3D[pos][S.chars.some(c => c.pos === pos) ? Math.min(1, SLOT3D[pos].length - 1) : 0];
       b.root.visible = true; b.root.scale.setScalar(.9);
       b.root.position.set(p[0], 0, p[2]);
