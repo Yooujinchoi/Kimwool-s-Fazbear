@@ -357,7 +357,7 @@ const HYD = {
   C:{drain:6.5, refill:5.5, unlock:30},  // 가운데 문: 예전엔 drain 10 이라 너무 빨리 닳았음
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v2.2', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v2.4', GAME_DATE = '2026.11.29';
 /* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
 const RED_EYES = false;
 const USE_SOUND_FILES = false;
@@ -372,7 +372,7 @@ const SOUND_FILES = {
 const CAMS = {
   c1:{n:1, name:'무대'}, c2:{n:2, name:'무대 앞 홀'}, c3:{n:3, name:'화장실'}, c4:{n:4, name:'파티룸'},
   c5:{n:5, name:'중앙 통로 (큰 문)'}, c6:{n:6, name:'창고'}, c7:{n:7, name:'왼쪽 복도'}, c8:{n:8, name:'오른쪽 복도'},
-  c9:{n:9, name:'왼쪽 문 앞'}, c10:{n:10, name:'오른쪽 문 앞'},
+  c9:{n:9, name:'왼쪽 문 앞'}, c10:{n:10, name:'오른쪽 문 앞'}, c11:{n:11, name:'백스테이지'},
 };
 const CAM_SHOWS = { c5:['c5','C'], c9:['L'], c10:['R'] };
 
@@ -1665,7 +1665,7 @@ poster(T.pKids, -2.14, 1.7, -15, Math.PI / 2); poster(T.pRules, 2.14, 1.7, -17, 
 /* =========================================================
    떨어진 방들 (CCTV 전용 세트)
    ========================================================= */
-const SET = { c1:[0, -100], c3:[80, -100], c4:[120, -100], c6:[160, -100] };
+const SET = { c1:[0, -100], c3:[80, -100], c4:[120, -100], c6:[160, -100], c11:[200, -100] };
 function setGroup(id){ const g = new THREE.Group(); g.position.set(SET[id][0], 0, SET[id][1]); scene.add(g); return g; }
 function partyTable(g, x, z){
   cyl(.75, .75, .05, M.cloth, x, .76, z, g, {}, 28); cyl(.06, .1, .74, M.darkMetal, x, .37, z, g);
@@ -1771,6 +1771,31 @@ const storageBulb = (() => {
   cyl(.004, .004, 1, M.cable, 0, 2.9, -.5, g);
   return sph(.07, M.bulb, 0, 2.38, -.5, g, { cast:false });
 })();
+// CAM11 백스테이지 (또 다른 창고: 버려진 부품·고장 난 머리·천 덮인 몸통들. 나중에 캐릭터들이 여기서 출발할 예정)
+{
+  const g = setGroup('c11'); roomShell(g, 10, 3.6, 8, T.wall, T.floor);
+  shelf(g, -4.6, -1.2, 3.4, Math.PI / 2); shelf(g, 4.6, -1.6, 3.2, -Math.PI / 2); shelf(g, 3.2, -3.7, 2.4, 0);
+  // 작업대 + 공구 + 분해된 머리들
+  box(2.6, .08, 1, M.wood, -1.6, .9, -3.35, g);
+  for(const [x, z] of [[-2.8, -3.75], [-.4, -3.75], [-2.8, -2.95], [-.4, -2.95]]) box(.07, .9, .07, M.darkMetal, x, .45, z, g);
+  spareHead(g, -2.3, 1.18, -3.3, '#4a3a2a', .4); spareHead(g, -1.1, 1.18, -3.4, '#2a3550', -.3);
+  for(let i = 0; i < 4; i++) cyl(.03, .03, .25 + Math.random() * .2, M.metal, -.8 + i * .12, 1.05, -3.0, g, { rz:Math.PI / 2 + (Math.random() - .5) * .6 });
+  box(.4, .15, .25, M.darkMetal, -.6, 1.0, -3.6, g);
+  // 선반 위 머리들
+  spareHead(g, -4.6, 1.38, -2.2, '#5a2a2a', Math.PI / 2); spareHead(g, -4.6, 2.08, -.3, '#3a4a3a', Math.PI / 2); spareHead(g, 4.6, .68, -2.4, '#4a4a52', -Math.PI / 2);
+  // 천으로 덮인 몸통들 (무언가 서 있는 듯한 모양)
+  const tarp = new THREE.MeshStandardMaterial({ color:0x2b2d31, roughness:.95 });
+  for(const [x, z, r] of [[1.2, -2.6, .2], [2.4, -1.4, -.4]]){
+    const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = r; g.add(t);
+    add(new THREE.CylinderGeometry(.32, .55, 1.6, 10), tarp, 0, .8, 0, t); sph(.3, tarp, 0, 1.75, 0, t, { s:[1, 1.1, 1] });
+  }
+  // 바닥에 쓰러진 내골격 몸통
+  const e = new THREE.Group(); e.position.set(-2.6, .15, .6); e.rotation.set(0, .8, Math.PI / 2); g.add(e);
+  cyl(.04, .04, 1.1, M.metal, 0, .55, 0, e); sph(.16, M.metal, 0, 1.2, 0, e); cyl(.03, .03, .7, M.metal, -.2, 1, 0, e, { rz:.6 }); cyl(.03, .03, .7, M.metal, .2, 1, 0, e, { rz:-.6 });
+  for(let i = 0; i < 7; i++) box(.5 + Math.random() * .5, .35 + Math.random() * .5, .5, M.cardboard, -4 + Math.random() * 8, .22, 1.8 + Math.random() * 1.6, g, { ry:Math.random() });
+  plane(2.6, .55, new THREE.MeshStandardMaterial({ map:bannerTex('BACKSTAGE', '#1e1e22', '#b8b8b8'), roughness:.8 }), -1.6, 2.6, -3.95, g);
+  cyl(.004, .004, 1, M.cable, 0, 3.1, -1, g); sph(.07, M.bulb, 0, 2.58, -1, g, { cast:false });
+}
 
 /* =========================================================
    카메라 위치 / 캐릭터 자리
@@ -1788,8 +1813,9 @@ const CAMVIEW = {
   c8:{ pos:[4.0, 3.25, 2.6], tgt:[6.2, 1, -14], lamp:{ p:[5.8, 3.3, -12], c:0xd8ffef, i:16 } },
   c9:{ pos:[-3.78, 2.95, -.5], tgt:[-6.4, .6, -1.1], lamp:{ p:[-5.8, 3.3, -4], c:0xd8ffef, i:8 } },
   c10:{ pos:[3.78, 2.95, -.5], tgt:[6.4, .6, -1.1], lamp:{ p:[5.8, 3.3, -4], c:0xd8ffef, i:8 } },
+  c11:{ pos:W_('c11', 4.3, 3.3, 3.6), tgt:W_('c11', -1.2, 1, -2.2), lamp:{ p:W_('c11', 0, 2.5, -1), c:0xffc080, i:11, flick:true } },   // 백스테이지
 };
-const NODE_CAM = { c1:'c1', c2:'c2', c3:'c3', c4:'c4', c5:'c5', c6:'c6', c7:'c7', c8:'c8', L:'c9', R:'c10', C:'c5' };
+const NODE_CAM = { c1:'c1', c2:'c2', c3:'c3', c4:'c4', c5:'c5', c6:'c6', c7:'c7', c8:'c8', c11:'c11', L:'c9', R:'c10', C:'c5' };
 // [x, y, z, 회전] — 회전 없으면 해당 카메라를 바라봄
 const SLOT3D = {
   c1:[W_('c1', 0, .6, -4.6).concat(0), W_('c1', -3, .6, -4.3).concat(0), W_('c1', 3, .6, -4.3).concat(0)], // 첫 캐릭터는 무대 가운데
@@ -1799,6 +1825,7 @@ const SLOT3D = {
   c5:[[-1.1, 0, -12.5], [1.1, 0, -16.5]],
   C:[[0, 0, -5.6, 0], [.9, 0, -6.4, 0]],
   c6:[W_('c6', .3, 0, -1.2), W_('c6', -2, 0, .2)],
+  c11:[W_('c11', -1.4, 0, -1.6), W_('c11', .4, 0, -1.2), W_('c11', -3, 0, -.4)],   // 백스테이지: 나중에 추가할 캐릭터들이 설 자리
   c7:[[-5.6, 0, -11], [-6.4, 0, -14]],
   c8:[[5.6, 0, -11], [6.4, 0, -14]],
   L:[[-5.7, 0, -.1, Math.PI / 2], [-6.3, 0, .9, Math.PI / 2]],
@@ -1858,6 +1885,7 @@ const VENT_FACE_STAGE = { 2:{ z:-3.75, y:3.05, s:.42 }, 3:{ z:-3.4, y:3.0, s:.68
 // 버튼 위치 (3D 좌표) — 문 옆 유압 게이지 아래 / 환풍구 왼쪽
 const WB_ANCHOR = { L:[-3.42, .66, -1.85], R:[3.42, .66, -1.85], C:[1.9, .66, -2.92], V:[-.95, 2.95, -2.95], X:[.25, 1.0, -.42] };
 /* 카메라 신호: 오래 보거나 자주 넘기면 떨어짐 → 0이면 신호 없음 → 책상의 초기화 장치로 재부팅 */
+const CAM_NOISE_FROM = .30;   // 카메라 신호가 이 값(30%)보다 낮아질 때부터 노이즈가 생김 (예전 65%)
 const CAM_SIG = { drain:.8, perNight:.15, perSwitch:2, spikeChance:.05, spikeMin:3, spikeMax:9, reboot:4 };   // 카메라 신호: 예전보다 약 절반 속도로 떨어짐
 const camLight = new THREE.SpotLight(0xc8d8ff, 0, 30, .95, .8, 1.3); scene.add(camLight); scene.add(camLight.target);
 const setLight = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(setLight);
@@ -2486,7 +2514,7 @@ function render(t, dt){
   } else if(mode === 'cam'){
     U.uDistort.value = .35; U.uCA.value = .005; U.uGrain.value = .12; U.uVig.value = 1.15; U.uCam.value = 1; U.uRed.value = 0;
     U.uExposure.value = 1.7;
-    // 신호가 낮을수록 지지직 ↑, 0이면 거의 안 보임
+    // 신호가 CAM_NOISE_FROM(30%)보다 낮아지면 지지직 ↑, 0이면 거의 안 보임
     const q = S.camHP / 100;
     let st = Math.min(1, S.burst * 1.3) + (Math.random() < .02 ? .2 : 0);
     if(!camWorks()) st = .96 + Math.random() * .04;
@@ -2494,7 +2522,7 @@ function render(t, dt){
       const g = S.glitchT; st = Math.max(st, g > .5 ? .95 + Math.random() * .05 : (.35 + g * 1.2) + Math.random() * .1);
       U.uExposure.value = 1.7 * (g > .5 ? .5 + Math.random() * .3 : 1);
     }
-    else if(q < .65){ st += (.65 - q) * 1.15 + (Math.random() < (.7 - q) * .5 ? .35 : 0); U.uExposure.value = 1.7 * (.55 + q * .7); }
+    else if(q < CAM_NOISE_FROM){ const k = (CAM_NOISE_FROM - q) / CAM_NOISE_FROM; st += k * .75 + (Math.random() < k * .36 ? .35 : 0); U.uExposure.value = 1.7 * (.55 + (1 - k) * .45); }   // 30% 아래부터 점점 지지직
     U.uStatic.value = Math.min(1, st);
   } else if(mode === 'jump'){
     U.uDistort.value = .3; U.uCA.value = .015 + Math.random() * .01; U.uGrain.value = .15; U.uVig.value = .9; U.uCam.value = 0;
@@ -2593,6 +2621,7 @@ function buildMap(){
   const R = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#bbb" stroke-width="3"/>`;
   const Tx = (x, y, s, c = '#888', fs = 14) => `<text x="${x}" y="${y}" fill="${c}" font-size="${fs}" text-anchor="middle">${s}</text>`;
   let s = `<svg viewBox="20 5 490 360" xmlns="http://www.w3.org/2000/svg">`;
+  s += R(150, 15, 85, 50) + Tx(192, 50, '백스테이지', '#888', 13);   // CAM11 백스테이지 (무대 왼쪽)
   s += R(235, 15, 82, 50) + R(145, 65, 265, 150) + R(75, 120, 70, 70) + R(410, 115, 80, 70) + R(40, 225, 105, 65);
   s += R(170, 215, 105, 30) + R(285, 215, 95, 30) + R(170, 255, 105, 70) + R(285, 255, 95, 70);
   s += `<path d="M145 215 V350 H410 V215" fill="none" stroke="#bbb" stroke-width="3"/>`;
@@ -2601,7 +2630,7 @@ function buildMap(){
   s += `<rect x="241" y="322" width="4" height="22" fill="#c33"/><rect x="307" y="322" width="4" height="22" fill="#c33"/>`;
   s += `<circle cx="185" cy="190" r="10" fill="none" stroke="#777" stroke-width="2"/><circle cx="368" cy="188" r="10" fill="none" stroke="#777" stroke-width="2"/>`;
   s += Tx(276, 48, '무대') + Tx(110, 160, '파티룸') + Tx(452, 160, '화장실') + Tx(92, 262, '창고') + Tx(276, 300, '큰문', '#c66', 11);
-  const pos = { c1:[235, 25], c2:[370, 65], c3:[455, 120], c4:[85, 125], c5:[255, 230], c6:[52, 290], c7:[160, 290], c8:[395, 290], c9:[226, 306], c10:[326, 306] };
+  const pos = { c11:[182, 25], c1:[305, 25], c2:[370, 65], c3:[455, 120], c4:[85, 125], c5:[255, 230], c6:[52, 290], c7:[160, 290], c8:[395, 290], c9:[226, 306], c10:[326, 306] };
   for(const id in pos){
     const [x, y] = pos[id], w = CAMS[id].n >= 10 ? 60 : 54;
     s += `<g class="cb" data-cam="${id}"><rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="24" rx="3"/><text x="${x}" y="${y + 1}">CAM${CAMS[id].n}</text></g>`;
@@ -2810,6 +2839,7 @@ addEventListener('keydown', e => {
   else if(k === 'm'){ toggleMusic(); }
   else if(k >= '1' && k <= '9') selectCam('c' + k);
   else if(k === '0') selectCam('c10');
+  else if(k === '-') selectCam('c11');   // CAM11 백스테이지
 });
 addEventListener('pointermove', e => {
   if(e.pointerType !== 'mouse') return;
