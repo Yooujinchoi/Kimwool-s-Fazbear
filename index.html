@@ -357,7 +357,7 @@ const HYD = {
   C:{drain:6.5, refill:5.5, unlock:30},  // 가운데 문: 예전엔 drain 10 이라 너무 빨리 닳았음
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v2.5', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v2.6', GAME_DATE = '2026.11.29';
 /* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
 const RED_EYES = false;
 const USE_SOUND_FILES = false;
@@ -469,6 +469,7 @@ const CLIP_SOUNDS = {
   door:{ src:'door.mp3', start:.18, dur:1.15, vol:4, overlap:true },  // 문 닫을 때 / 열 때
   lobbyMusic:{ src:'lobby_music.mp3', start:0, dur:14.95, vol:.35 },  // 로비 배경음악 (start~start+dur 구간을 무한 반복)
   ventCrawl:{ src:'vent_crawl.mp3', start:0, dur:1.45, vol:5, overlap:true },  // 서호가 환풍구에 들어오거나 나갈 때 (2번 연달아)
+  footstep:{ src:'footstep.mp3', start:0, dur:0, vol:1 },   // 녹음한 발소리 (STEP_SLICES 로 잘라서 씀)
 };
 /* 로비 배경음악: 로비에 있는 동안 무한 반복, 게임을 시작하면 서서히 꺼짐.
    (브라우저 규칙상 처음 한 번은 화면을 눌러야 소리가 나옴) */
@@ -508,25 +509,41 @@ const STEP_STYLE = {
   boss:{ w:1.2, gap:.42, n:4 }, seoho:{ w:.7, gap:.26, n:6 }, minjun:{ w:1.45, gap:.52, n:4 },
   seunghyun:{ w:.9, gap:.33, n:5, squeak:true }, yunhyuk:{ w:1, gap:.5, n:4, drag:true },
 };
+/* 녹음한 발소리(footstep.mp3)에서 발걸음 9개를 잘라 씀: [시작(초), 길이(초), 원래 크기] — 매번 아무거나 골라서 반복 느낌이 안 나게 */
+const STEP_SLICES = [[1.06, .45, .07], [1.71, .42, .18], [2.15, .45, .07], [2.65, .36, .12], [3.01, .4, .06], [3.41, .45, .06], [4.24, .4, .11], [4.86, .45, .19], [5.49, .4, .13]];
+const STEP_GAIN = 3.2;   // 녹음 발소리 전체 크기
+function stepSample(t, vol, pan, lp, rate){
+  const b = BUF.footstep; if(!b) return false;
+  const [st, dur, pk] = rnd(STEP_SLICES);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = b; s.playbackRate.value = rate; f.type = 'lowpass'; f.frequency.value = lp;
+  g.gain.value = vol * STEP_GAIN * (.15 / pk);                    // 발걸음마다 녹음 크기가 달라서 맞춰줌
+  s.connect(f); f.connect(g); g.connect(out(pan)); s.start(AC.currentTime + t, st, dur / rate);
+  return true;
+}
 function footsteps(id, to, from){
   if(!AC) return;
   const s = STEP_SPOT[to]; if(!s) return;                         // 환풍구 등은 따로 소리
   const st = STEP_STYLE[id] || { w:1, gap:.4, n:4 };
   const f = STEP_SPOT[from], near = 1 - s.d;
   const vol = .12 + near * 1.0;                                    // 멀면 아주 작게, 문 앞이면 크게
-  const lp = 350 + near * 2600;                                    // 멀면 먹먹하게 (높은 소리가 잘림)
+  const lp = 380 + near * near * 9000;                             // 멀면 먹먹하게 (높은 소리가 잘림), 문 앞은 또렷
   const coming = f && f.d > s.d;                                   // 가까워지는 중이면 점점 커짐
+  const rate = 1 / Math.sqrt(st.w);                                // 무거우면 낮고 느리게, 가벼우면 높고 빠르게
   for(let i = 0; i < st.n; i++){
     const t = i * st.gap * (.9 + Math.random() * .2);
     const k = coming ? .65 + .35 * (i / (st.n - 1)) : 1;
     const v = vol * k, p = s.p + (Math.random() - .5) * .08;
-    tone(62 / Math.sqrt(st.w), .13, 'sine', .32 * v * st.w, 38, p, t);           // 쿵 (발 디딤)
-    noise(.08, .42 * v, 'lowpass', Math.min(lp, 900), p, t);                    // 바닥 스침
-    noise(.05, .2 * v, 'bandpass', Math.min(lp, 1600 + Math.random() * 400), p, t + .07);   // 뒤꿈치→앞꿈치
-    if(st.squeak && i % 2 === 0) tone(1700 + Math.random() * 500, .07, 'triangle', .035 * v, 2300, p, t + .03);
-    if(st.drag) noise(.28, .14 * v, 'bandpass', Math.min(lp, 500), p, t + .1, 300);
+    if(!stepSample(t, v * (.8 + st.w * .2), p, lp, rate * (.96 + Math.random() * .08))){
+      // 녹음 파일을 못 불러왔을 때: 만든 소리
+      tone(62 / Math.sqrt(st.w), .13, 'sine', .32 * v * st.w, 38, p, t);
+      noise(.08, .42 * v, 'lowpass', Math.min(lp, 900), p, t);
+      noise(.05, .2 * v, 'bandpass', Math.min(lp, 1600 + Math.random() * 400), p, t + .07);
+    }
+    if(st.squeak && i % 2 === 0) tone(1700 + Math.random() * 500, .07, 'triangle', .03 * v, 2300, p, t + .03);   // 운동화 찍찍
+    if(st.drag) noise(.28, .12 * v, 'bandpass', Math.min(lp, 500), p, t + .1, 300);                                // 질질 끌기
   }
-  if(isDoor(to)) noise(.35, .12, 'lowpass', 500, s.p, st.n * st.gap);           // 문 앞에서 멈춘 숨소리 같은 바람 소리
+  if(isDoor(to)) noise(.35, .1, 'lowpass', 500, s.p, st.n * st.gap);            // 문 앞에서 멈춘 숨소리 같은 바람 소리
 }
 function playClip(k, pan = 0, delay = 0){   // delay: 몇 초 뒤에 재생
   const c = CLIP_SOUNDS[k];
