@@ -357,7 +357,7 @@ const HYD = {
   C:{drain:6.5, refill:5.5, unlock:30},  // 가운데 문: 예전엔 drain 10 이라 너무 빨리 닳았음
 };
 /* 게임 버전 — 업데이트할 때마다 올림. 메뉴 오른쪽 아래와 일시정지 화면에 표시돼서 새 버전이 적용됐는지 확인 가능 */
-const GAME_VERSION = 'v2.4', GAME_DATE = '2026.11.29';
+const GAME_VERSION = 'v2.5', GAME_DATE = '2026.11.29';
 /* 눈의 빨간 점 (평소 모습 / 점프스케어 / 환풍구 얼굴) — false 면 모두 없음 */
 const RED_EYES = false;
 const USE_SOUND_FILES = false;
@@ -410,6 +410,14 @@ const CHARS = [
    color:'#1a1c20', accent:'#8a917f', eye:'#ff2a2a', start:'c1',
    slot:{ C:[0, 0, -4.1, 0] } /* 큰 문 앞: 문을 꽉 채우게 가까이 */,
    next:{c1:['c2'], c2:['c5'], c5:['C']}, ai:[2,4,7,10,13], interval:5, patience:6},
+  /* 승현: 백스테이지(CAM11) → 무대 앞 홀 → 왼쪽 복도(7) 또는 오른쪽 복도(8) 중 아무 곳 → 그쪽 문 앞 → 침입
+     문을 닫아두면 포기하고 백스테이지로 돌아감 */
+  {id:'seunghyun', name:'승현', shape:'face', photo:'seunghyun.webp', photoH:4.8 /* 사진 속 키가 작게 찍혀서 크게 (문 높이 정도) */, photoFoot:.735, keyGreen:false, photoTint:.42 /* 사진이 밝아서 낮춤 */,
+   photoEyes:[[.509, .239], [.568, .238]], glowEyes:true,
+   photoCut:[[.476,.1825],[.541,.1775],[.59,.19],[.606,.21],[.601,.235],[.59,.26],[.606,.2675],[.693,.28],[.736,.30],[.752,.35],[.725,.36],[.731,.40],[.736,.45],[.725,.48],[.693,.505],[.671,.495],[.649,.48],[.639,.4825],[.644,.56],[.606,.565],[.601,.68],[.649,.70],[.662,.7275],[.639,.735],[.487,.735],[.482,.72],[.509,.69],[.519,.5675],[.492,.57],[.433,.68],[.427,.70],[.417,.735],[.341,.74],[.335,.715],[.357,.695],[.373,.68],[.368,.56],[.379,.48],[.384,.35],[.373,.305],[.368,.28],[.39,.26],[.433,.22],[.449,.19]],
+   scare:{ img:'seunghyun.webp', crop:[.427,.1775,.639,.28], eyes:[[.383,.60],[.663,.59]], mouth:[.52,.78], eyeR:.1, mouthR:.15, focus:.58, time:2.7 },
+   color:'#1a1c20', accent:'#c8302c', eye:'#ff2a2a', start:'c11',
+   next:{c11:['c2'], c2:['c7', 'c8'], c7:['L'], c8:['R']}, ai:[2,4,7,10,13], interval:5, patience:6},
 ];
 /* 창고 캐릭터 (윤혁) — 노래(오르골)를 틀어놔야 가만히 있음
    노래가 꺼져 있으면: 창고 → 왼쪽 복도(7) → 왼쪽 문 앞(9번에 보임) → 침입.  문을 닫아도 못 막음! 노래를 다시 틀어야만 돌아감
@@ -489,6 +497,37 @@ let clipPlaying = {}, clipSrc = {};
 function stopClip(k){ const s = clipSrc[k]; if(s) try{ s.stop(); }catch(e){} clipSrc[k] = null; clipPlaying[k] = false; }
 // 환풍구 기어가는 소리 2번 (파일을 못 불러오면 예전 덜컹 소리)
 function ventCrawlSound(){ if(playClip('ventCrawl', 0, 0)) playClip('ventCrawl', 0, .85); else sfx.vent(.5); }
+/* ---------- 발소리: 어디서(거리·좌우) 누가(걸음걸이) 오는지 들리게 ----------
+   STEP_SPOT: p = 좌우(-1 왼쪽 ~ 1 오른쪽), d = 거리(0 문 바로 앞 ~ 1 아주 멀리). 멀수록 작고 먹먹함
+   STEP_STYLE: w = 무게(쿵 소리), gap = 걸음 간격(초), n = 걸음 수, squeak = 운동화 찍찍, drag = 질질 끌기 */
+const STEP_SPOT = {
+  c11:{ p:-.35, d:1 }, c1:{ p:0, d:1 }, c2:{ p:0, d:.85 }, c3:{ p:.75, d:.8 }, c4:{ p:-.75, d:.8 }, c6:{ p:-.85, d:.65 },
+  c5:{ p:0, d:.45 }, c7:{ p:-.8, d:.4 }, c8:{ p:.8, d:.4 }, L:{ p:-.95, d:0 }, R:{ p:.95, d:0 }, C:{ p:0, d:0 },
+};
+const STEP_STYLE = {
+  boss:{ w:1.2, gap:.42, n:4 }, seoho:{ w:.7, gap:.26, n:6 }, minjun:{ w:1.45, gap:.52, n:4 },
+  seunghyun:{ w:.9, gap:.33, n:5, squeak:true }, yunhyuk:{ w:1, gap:.5, n:4, drag:true },
+};
+function footsteps(id, to, from){
+  if(!AC) return;
+  const s = STEP_SPOT[to]; if(!s) return;                         // 환풍구 등은 따로 소리
+  const st = STEP_STYLE[id] || { w:1, gap:.4, n:4 };
+  const f = STEP_SPOT[from], near = 1 - s.d;
+  const vol = .12 + near * 1.0;                                    // 멀면 아주 작게, 문 앞이면 크게
+  const lp = 350 + near * 2600;                                    // 멀면 먹먹하게 (높은 소리가 잘림)
+  const coming = f && f.d > s.d;                                   // 가까워지는 중이면 점점 커짐
+  for(let i = 0; i < st.n; i++){
+    const t = i * st.gap * (.9 + Math.random() * .2);
+    const k = coming ? .65 + .35 * (i / (st.n - 1)) : 1;
+    const v = vol * k, p = s.p + (Math.random() - .5) * .08;
+    tone(62 / Math.sqrt(st.w), .13, 'sine', .32 * v * st.w, 38, p, t);           // 쿵 (발 디딤)
+    noise(.08, .42 * v, 'lowpass', Math.min(lp, 900), p, t);                    // 바닥 스침
+    noise(.05, .2 * v, 'bandpass', Math.min(lp, 1600 + Math.random() * 400), p, t + .07);   // 뒤꿈치→앞꿈치
+    if(st.squeak && i % 2 === 0) tone(1700 + Math.random() * 500, .07, 'triangle', .035 * v, 2300, p, t + .03);
+    if(st.drag) noise(.28, .14 * v, 'bandpass', Math.min(lp, 500), p, t + .1, 300);
+  }
+  if(isDoor(to)) noise(.35, .12, 'lowpass', 500, s.p, st.n * st.gap);           // 문 앞에서 멈춘 숨소리 같은 바람 소리
+}
 function playClip(k, pan = 0, delay = 0){   // delay: 몇 초 뒤에 재생
   const c = CLIP_SOUNDS[k];
   if(!AC || !BUF[k] || (clipPlaying[k] && !c.overlap)) return !!(AC && BUF[k]);   // 이미 나오는 중이면 겹쳐 틀지 않음 (overlap 이면 겹쳐도 됨)
@@ -1783,12 +1822,6 @@ const storageBulb = (() => {
   box(.4, .15, .25, M.darkMetal, -.6, 1.0, -3.6, g);
   // 선반 위 머리들
   spareHead(g, -4.6, 1.38, -2.2, '#5a2a2a', Math.PI / 2); spareHead(g, -4.6, 2.08, -.3, '#3a4a3a', Math.PI / 2); spareHead(g, 4.6, .68, -2.4, '#4a4a52', -Math.PI / 2);
-  // 천으로 덮인 몸통들 (무언가 서 있는 듯한 모양)
-  const tarp = new THREE.MeshStandardMaterial({ color:0x2b2d31, roughness:.95 });
-  for(const [x, z, r] of [[1.2, -2.6, .2], [2.4, -1.4, -.4]]){
-    const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = r; g.add(t);
-    add(new THREE.CylinderGeometry(.32, .55, 1.6, 10), tarp, 0, .8, 0, t); sph(.3, tarp, 0, 1.75, 0, t, { s:[1, 1.1, 1] });
-  }
   // 바닥에 쓰러진 내골격 몸통
   const e = new THREE.Group(); e.position.set(-2.6, .15, .6); e.rotation.set(0, .8, Math.PI / 2); g.add(e);
   cyl(.04, .04, 1.1, M.metal, 0, .55, 0, e); sph(.16, M.metal, 0, 1.2, 0, e); cyl(.03, .03, .7, M.metal, -.2, 1, 0, e, { rz:.6 }); cyl(.03, .03, .7, M.metal, .2, 1, 0, e, { rz:-.6 });
@@ -1819,7 +1852,7 @@ const NODE_CAM = { c1:'c1', c2:'c2', c3:'c3', c4:'c4', c5:'c5', c6:'c6', c7:'c7'
 // [x, y, z, 회전] — 회전 없으면 해당 카메라를 바라봄
 const SLOT3D = {
   c1:[W_('c1', 0, .6, -4.6).concat(0), W_('c1', -3, .6, -4.3).concat(0), W_('c1', 3, .6, -4.3).concat(0)], // 첫 캐릭터는 무대 가운데
-  c2:[W_('c1', -3.7, 0, 5.0), W_('c1', 2.6, 0, 7), W_('c1', 0, 0, 11)],   // 무대 앞 홀: 3자리를 넓게 (민준은 사진이 옆으로 넓어서 붙으면 겹침)
+  c2:[W_('c1', -3.7, 0, 5.0), W_('c1', 2.6, 0, 7), W_('c1', 0, 0, 11), W_('c1', 3.4, 0, 12)],   // 무대 앞 홀: 3자리를 넓게 (민준은 사진이 옆으로 넓어서 붙으면 겹침)
   c3:[W_('c3', -.6, 0, -.8), W_('c3', -2.2, 0, .6)],
   c4:[W_('c4', -.4, 0, -2.6), W_('c4', 2.6, 0, .4)],
   c5:[[-1.1, 0, -12.5], [1.1, 0, -16.5]],
@@ -1828,8 +1861,8 @@ const SLOT3D = {
   c11:[W_('c11', -1.4, 0, -1.6), W_('c11', .4, 0, -1.2), W_('c11', -3, 0, -.4)],   // 백스테이지: 나중에 추가할 캐릭터들이 설 자리
   c7:[[-5.6, 0, -11], [-6.4, 0, -14]],
   c8:[[5.6, 0, -11], [6.4, 0, -14]],
-  L:[[-5.7, 0, -.1, Math.PI / 2], [-6.3, 0, .9, Math.PI / 2]],
-  R:[[5.7, 0, -1.0, -Math.PI / 2], [6.3, 0, -2.0, -Math.PI / 2]],
+  L:[[-5.7, 0, -.1, Math.PI / 2], [-6.6, 0, -.8, Math.PI / 2]],    // 두 번째 자리도 문틈(z -1.3~0.3) 안에 보이게
+  R:[[5.7, 0, -1.0, -Math.PI / 2], [6.6, 0, -.2, -Math.PI / 2]],
 };
 
 /* =========================================================
@@ -1932,7 +1965,7 @@ function startNight(n){
   setMusic(true);
   resetModels();
   startAmb();
-  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br><b>서호</b>는 왼쪽 문이나 <b>환풍구</b>로 와요. 환풍구에서 덜컹 소리가 나면 환풍구를 손전등으로 비추세요.<br><b>민준</b>은 가운데 큰 문으로 와요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 <b>윤혁</b>이 왼쪽으로 와요. <b>문을 닫아도 못 막아요!</b>', 14000);
+  if(n === 1) showTip('마우스를 좌우로 움직여 <b>왼쪽 문 · 큰 문 · 오른쪽 문</b>을 둘러보세요.<br>문은 <b>유압</b>으로 닫혀요. 유압이 바닥나면 문이 강제로 열려요!<br>열어두면 유압이 다시 차요. 문 옆 <b>비추기</b>를 눌러야 문 앞이 보여요.<br><b>김울</b>은 카메라로 보고 있으면 움직이지 못해요. 웃음소리가 들리면 조심하세요.<br><b>서호</b>는 왼쪽 문이나 <b>환풍구</b>로 와요. 환풍구에서 덜컹 소리가 나면 환풍구를 손전등으로 비추세요.<br><b>민준</b>은 가운데 큰 문으로, <b>승현</b>은 백스테이지에서 나와 왼쪽이나 오른쪽 문으로 와요.<br>카메라 신호가 나빠지면 책상의 <b>[카메라 초기화]</b>를 누르세요.<br>창고(CAM6)의 <b>노래</b>가 꺼지면 다시 틀어주세요. 노래가 멈추면 <b>윤혁</b>이 왼쪽으로 와요. <b>문을 닫아도 못 막아요!</b>', 14000);
   else showTip(`${n}일차. 놈들이 더 자주 움직여요.`, 3500);
 }
 function resetModels(){
@@ -1959,11 +1992,11 @@ function tryMove(c){
   if(c.pos === 'V') return; // 환풍구 안은 ventTick 에서 처리
   if(isDoor(c.pos)){ if(!S.door[c.pos]){ S.attacker = c; S.attackT = 0; } return; }
   const np = rnd(c.def.next[c.pos]);
-  camGlitchIf(c.pos, np);
+  const from = c.pos; camGlitchIf(c.pos, np);
   c.pos = np; c.blockT = 0; c.seen = false;
   if(np === 'V'){ c.vStage = 1; c.vFlash = 0; c.vDrop = 0; ventCrawlSound(); }
   if(c.def.laugh) sfx.laugh(PAN[np] || 0);
-  if(np in PAN) sfx.step(PAN[np], isDoor(np) ? 1 : .6);
+  footsteps(c.def.id, np, from);   // 위치·캐릭터별 발소리
 }
 /* 보고 있는 카메라에서 캐릭터가 움직이면: 화면이 지지직거리다가 CAM_GLITCH 초 뒤에 다시 보임 */
 const CAM_GLITCH = 2;
@@ -2033,13 +2066,13 @@ function updateBox(dt){
   } else {
     b.anger += dt / BOX_CHAR.angerTime[nightIdx()];
     // 끝까지 오면: 문이 닫혀 있어도 부수고 들어옴
-    if(b.anger >= 1){ b.anger = 1; S.attacker = { def:BOX_CHAR, pos:b.pos }; S.attackT = 0; sfx.step(PAN[b.pos] || 0, 1.2); if(S.door[b.pos]) sfx.doorOpen(PAN[b.pos]); }
+    if(b.anger >= 1){ b.anger = 1; S.attacker = { def:BOX_CHAR, pos:b.pos }; S.attackT = 0; footsteps(BOX_CHAR.id, b.pos, b.pos); if(S.door[b.pos]) sfx.doorOpen(PAN[b.pos]); }
   }
   // 화남 정도에 따라 위치 이동 (창고 → 왼쪽 복도 → 왼쪽 문 앞). 노래를 다시 틀면 거꾸로 돌아감
   if(BOX_CHAR.path){
     let np = BOX_CHAR.path[0][1];
     for(const [a, p] of BOX_CHAR.path) if(b.anger >= a) np = p;
-    if(np !== b.pos){ camGlitchIf(b.pos, np); if(np in PAN) sfx.step(PAN[np], isDoor(np) ? 1 : .6); b.pos = np; b.seen = false; }
+    if(np !== b.pos){ camGlitchIf(b.pos, np); footsteps(BOX_CHAR.id, np, b.pos); b.pos = np; b.seen = false; }
   }
   if(musicGain) musicGain.gain.value = S.camUp && S.cam === 'c6' && S.camAnim > .99 ? .55 : .09;
 }
@@ -2866,7 +2899,7 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 
-window.NS = { S, startNight, jumpscare, SCARE, drawScare, win, update, sfx, MODELS, renderer, render, scene, THREE, POST, postScene, postCam, rt };
+window.NS = { S, startNight, jumpscare, SCARE, drawScare, win, update, sfx, MODELS, renderer, render, scene, THREE, POST, postScene, postCam, rt, footsteps };
 </script>
 </body>
 </html>
