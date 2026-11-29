@@ -2,11 +2,11 @@
    - 게임 파일을 폰에 저장해 두고, 인터넷이 없어도 저장된 걸로 실행
    - 인터넷이 있으면 index.html 은 항상 새로 받아옴 → 깃허브에 올린 새 버전이 바로 적용
    - 다른 파일(사진/소리)은 저장된 걸 먼저 쓰고 뒤에서 몰래 새로 받아 둠 → 다음 실행 때 적용 */
-const CACHE = 'nosbug-v5';
+const CACHE = 'nosbug-v6';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'boss.webp', 'kimul.webp', 'seoho.webp', 'yunhyuk.webp', 'minjun.webp', 'robot.glb',
-  'flash_sting.mp3', 'win_song.mp3', 'door.mp3', 'lobby_music.mp3',
+  'flash_sting.mp3', 'win_song.mp3', 'door.mp3', 'lobby_music.mp3', 'vent_crawl.mp3',
   'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
 ];
